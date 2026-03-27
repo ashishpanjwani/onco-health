@@ -1,0 +1,108 @@
+ONCOLOGY PROGRESS NOTE — TREATMENT FOLLOW-UP
+Riverside GI & Colorectal Cancer Center
+====================================================
+
+PATIENT: Robert K. Patel
+MRN: RGI-2023-0891
+DOB: 1957-11-04  |  Age: 66  |  Gender: Male
+Attending Oncologist: Dr. Maria Gutierrez, MD
+
+NOTE DATE: February 20, 2024
+VISIT TYPE: Follow-up — 2nd Line Chemotherapy Cycle 3 Day 1
+
+====================================================
+DIAGNOSIS & HISTORY
+====================================================
+
+PRIMARY DIAGNOSIS:
+Colorectal Adenocarcinoma — Sigmoid Colon, Metastatic (Stage IV)
+Date of Original Diagnosis: June 2022
+
+ORIGINAL PATHOLOGY (June 2022 — Sigmoid Resection Specimen):
+- Tumor type: Moderately differentiated adenocarcinoma
+- Location: Sigmoid colon, 5 cm from rectosigmoid junction
+- Tumor size: 4.8 cm
+- Depth of invasion: pT3 (through muscularis propria into pericolorectal tissue)
+- Lymph nodes: 4/16 positive (pN2a)
+- Margins: R0 (clear, 2 mm distal margin)
+- Lymphovascular invasion: Present
+- Perineural invasion: Present
+
+====================================================
+MOLECULAR PROFILING
+====================================================
+
+NGS Panel (Guardant360 Liquid Biopsy — January 2024, repeat testing):
+- KRAS: MUTATED — G12V (codon 12, exon 2) — allele frequency 8.3%
+- NRAS: Wild-type
+- BRAF: Wild-type (V600E negative)
+- PIK3CA: Mutation detected — E545K (exon 9) — allele frequency 6.1%
+- APC: Mutation (p.R213*, truncating) — allele frequency 42%
+- TP53: Mutation (p.R175H) — allele frequency 39%
+- HER2: Not amplified
+- MET: No amplification
+- FGFR1/2/3: Wild-type
+
+Tissue MSI/MMR Testing (Original resection specimen):
+- MSI Status: Microsatellite Stable (MSS)
+- MMR Protein Expression by IHC: MLH1 retained, MSH2 retained, MSH6 retained,
+  PMS2 retained — Mismatch Repair Proficient (pMMR)
+
+CEA (Carcinoembryonic Antigen):
+- At diagnosis: 142 ng/mL (elevated)
+- Post-resection nadir: 4.8 ng/mL
+- Current (Feb 2024): 38.4 ng/mL (rising — disease progression)
+
+====================================================
+STAGING & METASTATIC SITES
+====================================================
+
+AJCC 8th Edition:
+  T Stage: T3
+  N Stage: N2a (4 positive regional nodes)
+  M Stage: M1b (metastases in 2 or more distant organ sites)
+  Overall Stage: Stage IVB
+
+Metastatic Sites (CT Chest/Abdomen/Pelvis — Feb 15, 2024):
+1. Liver — Multiple bilobar lesions, largest 4.2 cm right lobe (new, increased
+   from 2.8 cm in Nov 2023)
+2. Peritoneum — Small volume peritoneal deposits along right paracolic gutter
+3. Lung — Two new subcentimeter pulmonary nodules (right lower lobe, 6mm and 8mm)
+   not present on prior imaging
+Overall impression: Progressive disease on current therapy
+
+====================================================
+TREATMENT HISTORY
+====================================================
+
+LINE 1 (July 2022 – January 2024, ~18 months):
+Regimen: mFOLFOX6 (oxaliplatin + leucovorin + 5-FU)
+Bevacizumab 5mg/kg q2w added from Cycle 3
+Best response: Partial Response (33% reduction in liver lesions, CEA nadir 4.8)
+Discontinuation reason: Disease progression — liver and new peritoneal lesions
+Toxicities: Grade 2 peripheral neuropathy (oxaliplatin — cumulative), Grade 1
+  nausea, Grade 1 fatigue
+
+LINE 2 (Current — started January 28, 2024):
+Regimen: FOLFIRI (irinotecan + leucovorin + 5-FU)
+Ramucirumab 8mg/kg q2w added
+Cycle 3 Day 1 today
+Interim CT (today's baseline prior to start): Progressive disease
+
+====================================================
+CURRENT STATUS
+====================================================
+
+ECOG Performance Status: 1 (ambulatory, restricted in strenuous activity)
+Weight: 78 kg  |  BSA: 1.92 m²
+Current Medications: FOLFIRI + ramucirumab (as above), omeprazole 20mg,
+  loperamide PRN, ondansetron PRN, lorazepam 0.5mg PRN
+Relevant labs today: WBC 4.2, ANC 2.8, Hgb 10.4 (Grade 1 anemia), Plt 188,
+  Creatinine 0.9, ALT 52 (Grade 1), AST 48, Total Bilirubin 0.8
+
+Adverse events since last visit: Grade 2 diarrhea (4-6 loose stools/day —
+  improving with loperamide), Grade 1 alopecia, Grade 1 fatigue
+
+PLAN: Proceed with Cycle 3 FOLFIRI + ramucirumab today. Dose reduction for
+irinotecan discussed but deferred given improving GI toxicity. Reimage after
+Cycle 4 to reassess disease status. Enrollment in clinical trial to be discussed.

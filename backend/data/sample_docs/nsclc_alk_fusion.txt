@@ -1,0 +1,113 @@
+ONCOLOGY PROGRESS NOTE — THORACIC ONCOLOGY
+Northwest Lung Cancer Center
+====================================================
+
+PATIENT: Christine A. Okafor
+MRN: NLC-2024-0056
+DOB: 1985-07-18  |  Age: 38  |  Gender: Female
+Attending Oncologist: Dr. James Park, MD
+
+NOTE DATE: February 5, 2024
+VISIT TYPE: New patient consultation — progressive disease on crizotinib
+
+====================================================
+HISTORY OF PRESENT ILLNESS
+====================================================
+
+Ms. Okafor is a 38-year-old never-smoker presenting with Stage IV NSCLC,
+ALK fusion-positive, who has developed progressive disease on 1st-line crizotinib
+after 14 months of therapy. Originally diagnosed October 2022 with bilateral
+pulmonary metastases and malignant pleural effusion.
+
+Now referred for consideration of 2nd-generation ALK inhibitor therapy.
+
+====================================================
+PATHOLOGY — ORIGINAL DIAGNOSIS (Oct 2022)
+====================================================
+
+SPECIMEN: CT-guided biopsy, right lower lobe mass
+
+DIAGNOSIS:
+Non-Small Cell Lung Carcinoma — Adenocarcinoma
+Primary site: Right lower lobe
+
+HISTOPATHOLOGY:
+- Adenocarcinoma, acinar predominant (70%) with micropapillary component (30%)
+- Grade: Moderately to poorly differentiated
+- No squamous or neuroendocrine differentiation
+- IHC: TTF-1 positive, Napsin-A positive, p40 negative — consistent with
+  lung primary adenocarcinoma
+
+====================================================
+MOLECULAR PROFILING (Oct 2022 — NGS Panel)
+====================================================
+
+Comprehensive Genomic Profile (FoundationOne CDx):
+- ALK: REARRANGED — EML4-ALK fusion, Variant 1 (E13:A20)
+  Confirmed by FISH: 92% of cells positive for ALK rearrangement
+- EGFR: Wild-type (exons 18-21 sequenced)
+- KRAS: Wild-type
+- ROS1: Not rearranged (FISH negative)
+- BRAF: Wild-type
+- MET: No exon 14 skipping; copy number: 1.8 (normal)
+- TP53: Mutation detected (p.R273H) — co-mutation
+- TMB: 2.1 mutations/Mb (Low)
+- MSI Status: Microsatellite Stable (MSS)
+- PD-L1 (22C3): TPS <1% (Negative)
+
+Resistance Testing (Liquid Biopsy — Guardant360, Jan 2024):
+- ALK G1202R compound mutation: DETECTED (allele frequency 3.2%) — lorlatinib-sensitive
+- ALK L1196M: Not detected
+- EGFR amplification: Not detected
+- Bypass track: MET amplification — Not detected; KRAS amplification — Not detected
+
+====================================================
+STAGING (AJCC 8th Edition — at diagnosis, Oct 2022)
+====================================================
+
+  T Stage: T2b (4.8 cm right lower lobe mass)
+  N Stage: N2 (mediastinal + ipsilateral hilar nodes)
+  M Stage: M1c (bilateral pulmonary metastases + malignant pleural effusion)
+  Overall Stage: Stage IVB
+
+Current Imaging (CT CAP — Jan 28, 2024):
+- Right lower lobe primary: 6.1 cm (increased from 3.9 cm in Sep 2023)
+- New bilateral pulmonary nodules: 6 lesions (largest 1.4 cm, right upper lobe)
+- Mediastinal adenopathy: Increased in size
+- Pleural effusion: Stable small right-sided effusion
+- No brain metastases on MRI Brain (Jan 25, 2024)
+- Progression confirmed per RECIST 1.1
+
+====================================================
+TREATMENT HISTORY
+====================================================
+
+LINE 1 (Nov 2022 – Jan 2024, ~14 months):
+Regimen: Crizotinib (Xalkori) 250mg PO BID
+Best response: Partial Response (confirmed, Sep 2023 CT)
+Discontinuation reason: Radiographic progressive disease (Jan 2024 CT)
+Tolerability: Well-tolerated — Grade 1 visual disturbances, Grade 1 nausea
+  (resolved), Grade 1 peripheral edema
+
+Current Performance Status:
+ECOG: 1 (mild fatigue, otherwise fully active)
+Weight: 57 kg  |  BSA: 1.65 m²
+
+Current Medications: Crizotinib (last dose Jan 31, 2024 — held pending plan)
+Allergies: Sulfonamides (rash)
+
+====================================================
+ASSESSMENT & PLAN
+====================================================
+
+Stage IVB NSCLC, ALK EML4-ALK fusion V1, TP53 co-mutation
+Progressive disease on crizotinib after 14 months
+ALK G1202R resistance mutation detected on liquid biopsy
+
+RECOMMENDATION: 2nd-line lorlatinib (Lorbrena) 100mg PO daily
+  — G1202R is a known lorlatinib-sensitive compound mutation
+  — Lorlatinib approved for ALK+ NSCLC after crizotinib progression (CROWN trial)
+
+Baseline EKG, fasting lipids, CBC, CMP — ordered
+CNS prophylaxis benefit discussed — no current brain metastases
+Start lorlatinib pending insurance approval (estimated 1–2 weeks)

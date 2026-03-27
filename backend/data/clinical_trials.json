@@ -1,0 +1,363 @@
+[
+  {
+    "trial_id": "NCT-SYNTH-001",
+    "title": "Phase III: Osimertinib Adjuvant Therapy in EGFR-Mutant NSCLC Post-Resection",
+    "phase": "III",
+    "cancer_type": "NSCLC",
+    "intervention": "Osimertinib 80mg PO daily x 3 years",
+    "summary": "Evaluates adjuvant osimertinib vs placebo in completely resected Stage IB-IIIA EGFR-mutant (exon 19 del or L858R) NSCLC. Based on ADAURA design.",
+    "inclusion": {
+      "cancer_types": ["NSCLC", "Adenocarcinoma"],
+      "required_biomarkers": [{"name": "EGFR", "status": "Mutated", "variants": ["Exon 19 deletion", "L858R"]}],
+      "stages": ["IB", "II", "IIIA"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "None (treatment-naive post-resection)"
+    },
+    "exclusion": ["Stage IV disease", "Prior EGFR-targeted therapy", "Active CNS metastases", "ECOG >1"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-002",
+    "title": "Phase II: Lazertinib in EGFR Exon 19/21 NSCLC After Prior TKI Progression",
+    "phase": "II",
+    "cancer_type": "NSCLC",
+    "intervention": "Lazertinib 240mg PO daily",
+    "summary": "3rd-generation EGFR TKI for patients with EGFR-mutant NSCLC who progressed on 1st or 2nd-gen TKI. T790M resistance mutation not required.",
+    "inclusion": {
+      "cancer_types": ["NSCLC"],
+      "required_biomarkers": [{"name": "EGFR", "status": "Mutated", "variants": ["Exon 19 deletion", "L858R", "T790M"]}],
+      "stages": ["IIIB", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1-2 prior lines including EGFR TKI"
+    },
+    "exclusion": ["No prior EGFR TKI", "More than 2 prior lines", "Active brain metastases untreated"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-003",
+    "title": "Phase III: Lorlatinib vs Crizotinib 1st-Line in ALK+ NSCLC",
+    "phase": "III",
+    "cancer_type": "NSCLC",
+    "intervention": "Lorlatinib 100mg PO daily",
+    "summary": "Compares lorlatinib to crizotinib as first-line therapy in ALK-rearranged advanced NSCLC. Based on CROWN trial design.",
+    "inclusion": {
+      "cancer_types": ["NSCLC", "Adenocarcinoma"],
+      "required_biomarkers": [{"name": "ALK", "status": "Rearranged"}],
+      "stages": ["IIIB", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "None"
+    },
+    "exclusion": ["Prior ALK inhibitor", "Prior systemic therapy for advanced NSCLC"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-004",
+    "title": "Phase II: Lorlatinib in ALK+ NSCLC Post-Crizotinib Progression",
+    "phase": "II",
+    "cancer_type": "NSCLC",
+    "intervention": "Lorlatinib 100mg PO daily",
+    "summary": "Lorlatinib for ALK+ NSCLC patients who progressed on crizotinib. Active against G1202R and other compound resistance mutations.",
+    "inclusion": {
+      "cancer_types": ["NSCLC"],
+      "required_biomarkers": [{"name": "ALK", "status": "Rearranged"}],
+      "stages": ["IIIB", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1 prior line (crizotinib required)"
+    },
+    "exclusion": ["No prior crizotinib", "More than 2 prior ALK inhibitors", "Uncontrolled CNS metastases"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-005",
+    "title": "Phase III: Pembrolizumab + Chemotherapy in TNBC (Neoadjuvant)",
+    "phase": "III",
+    "cancer_type": "Breast Cancer",
+    "intervention": "Pembrolizumab 200mg q3w + ddAC → Paclitaxel",
+    "summary": "Neoadjuvant pembrolizumab plus chemotherapy in early triple-negative breast cancer, followed by adjuvant pembrolizumab. Based on KEYNOTE-522.",
+    "inclusion": {
+      "cancer_types": ["Triple-Negative Breast Cancer", "TNBC"],
+      "required_biomarkers": [
+        {"name": "ER", "status": "Negative"},
+        {"name": "PR", "status": "Negative"},
+        {"name": "HER2", "status": "Negative"}
+      ],
+      "stages": ["II", "III"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "None"
+    },
+    "exclusion": ["Stage IV", "Prior systemic therapy", "Active autoimmune disease", "Prior immunotherapy"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-006",
+    "title": "Phase II: Olaparib in BRCA1/2 Mutated TNBC After Platinum Chemotherapy",
+    "phase": "II",
+    "cancer_type": "Breast Cancer",
+    "intervention": "Olaparib 300mg PO BID",
+    "summary": "PARP inhibitor olaparib for germline BRCA1/2-mutated metastatic TNBC after platinum-based chemotherapy. Based on OlympiAD data.",
+    "inclusion": {
+      "cancer_types": ["Triple-Negative Breast Cancer", "TNBC", "Breast Cancer"],
+      "required_biomarkers": [
+        {"name": "BRCA1", "status": "Mutated"},
+        {"name": "BRCA2", "status": "Mutated"}
+      ],
+      "stages": ["IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1-2 prior lines including platinum"
+    },
+    "exclusion": ["No BRCA mutation", "More than 2 prior lines", "Prior PARP inhibitor"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-007",
+    "title": "Phase III: Dabrafenib + Trametinib Adjuvant Therapy in BRAF V600E/K Melanoma",
+    "phase": "III",
+    "cancer_type": "Melanoma",
+    "intervention": "Dabrafenib 150mg BID + Trametinib 2mg daily x 12 months",
+    "summary": "Adjuvant BRAF/MEK inhibition in resected Stage III BRAF V600E/K melanoma. Based on COMBI-AD design.",
+    "inclusion": {
+      "cancer_types": ["Melanoma", "Cutaneous Melanoma"],
+      "required_biomarkers": [{"name": "BRAF", "status": "Mutated", "variants": ["V600E", "V600K"]}],
+      "stages": ["IIIA", "IIIB", "IIIC"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "None (post-surgery)"
+    },
+    "exclusion": ["Unresected disease", "Stage IV", "Prior BRAF/MEK inhibitor", "Active autoimmune disease"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-008",
+    "title": "Phase II: Pembrolizumab Adjuvant in High-TMB Resected Melanoma",
+    "phase": "II",
+    "cancer_type": "Melanoma",
+    "intervention": "Pembrolizumab 200mg q3w x 12 months",
+    "summary": "Adjuvant pembrolizumab in resected Stage IIB-III melanoma with high tumor mutational burden (TMB ≥10 mut/Mb).",
+    "inclusion": {
+      "cancer_types": ["Melanoma"],
+      "required_biomarkers": [{"name": "TMB", "status": "High", "threshold": "≥10 mut/Mb"}],
+      "stages": ["IIB", "IIC", "III"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "None"
+    },
+    "exclusion": ["Prior immunotherapy", "Active autoimmune disease requiring systemic treatment", "Stage IV"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-009",
+    "title": "Phase III: FOLFOXIRI + Bevacizumab vs mFOLFOX6 + Bevacizumab in RAS-Mutant mCRC",
+    "phase": "III",
+    "cancer_type": "Colorectal Cancer",
+    "intervention": "FOLFOXIRI + Bevacizumab q2w",
+    "summary": "Intensified triplet chemotherapy plus bevacizumab as first-line therapy in KRAS/NRAS-mutant metastatic colorectal cancer.",
+    "inclusion": {
+      "cancer_types": ["Colorectal Cancer", "Colon Cancer", "Rectal Cancer"],
+      "required_biomarkers": [
+        {"name": "KRAS", "status": "Mutated"},
+        {"name": "BRAF", "status": "Wild-type"}
+      ],
+      "stages": ["IV"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "None for metastatic disease"
+    },
+    "exclusion": ["Prior chemotherapy for metastatic CRC", "BRAF V600E mutation", "Uncontrolled HTN", "ECOG >1"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-010",
+    "title": "Phase II: Sotorasib in KRAS G12C Mutant Colorectal Cancer (2nd Line+)",
+    "phase": "II",
+    "cancer_type": "Colorectal Cancer",
+    "intervention": "Sotorasib 960mg PO daily + Panitumumab",
+    "summary": "KRAS G12C inhibitor sotorasib with EGFR antibody panitumumab in KRAS G12C-mutant metastatic CRC after prior chemotherapy. Based on CodeBreaK 300.",
+    "inclusion": {
+      "cancer_types": ["Colorectal Cancer"],
+      "required_biomarkers": [{"name": "KRAS", "status": "Mutated", "variants": ["G12C"]}],
+      "stages": ["IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1-2 prior lines"
+    },
+    "exclusion": ["KRAS mutation other than G12C", "More than 2 prior lines", "Prior KRAS inhibitor"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-011",
+    "title": "Phase II: Pembrolizumab in MSI-H/dMMR Solid Tumors (Tumor-Agnostic)",
+    "phase": "II",
+    "cancer_type": "Any Solid Tumor",
+    "intervention": "Pembrolizumab 200mg q3w",
+    "summary": "Tumor-agnostic pembrolizumab for previously treated MSI-H or dMMR solid tumors regardless of histology. Based on KEYNOTE-158.",
+    "inclusion": {
+      "cancer_types": ["Any Solid Tumor"],
+      "required_biomarkers": [
+        {"name": "MSI", "status": "MSI-H"},
+        {"name": "MMR", "status": "dMMR"}
+      ],
+      "stages": ["IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1+ prior lines"
+    },
+    "exclusion": ["MSS tumor", "pMMR tumor", "Active autoimmune disease", "Prior anti-PD-1/PD-L1"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-012",
+    "title": "Phase I/II: Amivantamab + Lazertinib in EGFR-Mutant NSCLC Post-Osimertinib",
+    "phase": "I/II",
+    "cancer_type": "NSCLC",
+    "intervention": "Amivantamab IV + Lazertinib 240mg PO daily",
+    "summary": "Bispecific EGFR-MET antibody amivantamab combined with 3rd-gen EGFR TKI lazertinib for NSCLC progressing on osimertinib.",
+    "inclusion": {
+      "cancer_types": ["NSCLC"],
+      "required_biomarkers": [{"name": "EGFR", "status": "Mutated"}],
+      "stages": ["IIIB", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "Prior osimertinib required"
+    },
+    "exclusion": ["No prior osimertinib", "Active interstitial lung disease", "Uncontrolled brain metastases"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-013",
+    "title": "Phase II: Nivolumab + Ipilimumab in High-TMB Advanced NSCLC (1st Line)",
+    "phase": "II",
+    "cancer_type": "NSCLC",
+    "intervention": "Nivolumab 3mg/kg q2w + Ipilimumab 1mg/kg q6w",
+    "summary": "Dual checkpoint blockade for treatment-naive advanced NSCLC with high TMB (≥10 mut/Mb), regardless of PD-L1 status. Based on CheckMate 227.",
+    "inclusion": {
+      "cancer_types": ["NSCLC"],
+      "required_biomarkers": [{"name": "TMB", "status": "High", "threshold": "≥10 mut/Mb"}],
+      "stages": ["IIIB", "IV"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "None"
+    },
+    "exclusion": ["EGFR mutation", "ALK rearrangement", "Active autoimmune disease", "Prior immunotherapy"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-014",
+    "title": "Phase III: Enfortumab Vedotin + Pembrolizumab in PD-L1+ TNBC",
+    "phase": "III",
+    "cancer_type": "Breast Cancer",
+    "intervention": "Enfortumab vedotin 1.25mg/kg D1,D8 + Pembrolizumab 200mg q3w",
+    "summary": "ADC plus checkpoint inhibitor combination for PD-L1 positive metastatic TNBC after 1-2 prior lines.",
+    "inclusion": {
+      "cancer_types": ["Triple-Negative Breast Cancer", "TNBC"],
+      "required_biomarkers": [
+        {"name": "PD-L1", "status": "Positive"},
+        {"name": "ER", "status": "Negative"},
+        {"name": "HER2", "status": "Negative"}
+      ],
+      "stages": ["IV"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "1-2 prior lines"
+    },
+    "exclusion": ["PD-L1 negative", "Prior anti-PD-1/PD-L1", "Active neuropathy ≥ Grade 2"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-015",
+    "title": "Phase II: Sacituzumab Govitecan in Metastatic TNBC Post-Chemotherapy",
+    "phase": "II",
+    "cancer_type": "Breast Cancer",
+    "intervention": "Sacituzumab govitecan 10mg/kg D1, D8 q3w",
+    "summary": "Trop-2 targeted ADC for heavily pre-treated metastatic TNBC after at least 2 prior systemic therapies. Based on ASCENT.",
+    "inclusion": {
+      "cancer_types": ["Triple-Negative Breast Cancer", "TNBC"],
+      "required_biomarkers": [
+        {"name": "ER", "status": "Negative"},
+        {"name": "PR", "status": "Negative"},
+        {"name": "HER2", "status": "Negative"}
+      ],
+      "stages": ["IV"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "2+ prior lines"
+    },
+    "exclusion": ["Active brain metastases", "Prior sacituzumab", "UGT1A1 homozygous *28/*28 (relative)"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-016",
+    "title": "Phase II: Vemurafenib + Cobimetinib in BRAF V600E Melanoma (Unresectable/Metastatic)",
+    "phase": "II",
+    "cancer_type": "Melanoma",
+    "intervention": "Vemurafenib 960mg PO BID + Cobimetinib 60mg PO daily (21/7)",
+    "summary": "BRAF + MEK inhibitor combination for unresectable or metastatic BRAF V600E melanoma. Alternative to dabrafenib/trametinib.",
+    "inclusion": {
+      "cancer_types": ["Melanoma"],
+      "required_biomarkers": [{"name": "BRAF", "status": "Mutated", "variants": ["V600E"]}],
+      "stages": ["IIIC", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "0-1 prior lines (no prior BRAF/MEK inhibitor)"
+    },
+    "exclusion": ["Prior BRAF or MEK inhibitor", "BRAF wild-type", "QTc >500ms", "Retinal vein occlusion"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-017",
+    "title": "Phase I: RET Inhibitor Pralsetinib in RET-Fusion NSCLC After Platinum Chemotherapy",
+    "phase": "I",
+    "cancer_type": "NSCLC",
+    "intervention": "Pralsetinib 400mg PO daily",
+    "summary": "Selective RET inhibitor for RET fusion-positive NSCLC after prior platinum-based chemotherapy or RET-unselected immunotherapy.",
+    "inclusion": {
+      "cancer_types": ["NSCLC"],
+      "required_biomarkers": [{"name": "RET", "status": "Rearranged"}],
+      "stages": ["IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1+ prior lines including platinum"
+    },
+    "exclusion": ["No RET fusion/rearrangement", "Active uncontrolled CNS metastases", "Prior RET inhibitor"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-018",
+    "title": "Phase III: FOLFIRI + Ramucirumab vs FOLFIRI Alone in 2nd-Line RAS-Mutant mCRC",
+    "phase": "III",
+    "cancer_type": "Colorectal Cancer",
+    "intervention": "FOLFIRI + Ramucirumab 8mg/kg q2w",
+    "summary": "Anti-VEGFR2 antibody ramucirumab added to FOLFIRI in RAS-mutant metastatic CRC progressing on first-line oxaliplatin-based therapy.",
+    "inclusion": {
+      "cancer_types": ["Colorectal Cancer"],
+      "required_biomarkers": [{"name": "KRAS", "status": "Mutated"}],
+      "stages": ["IV"],
+      "max_ecog": 1,
+      "prior_systemic_therapy": "1 prior line (oxaliplatin-based)"
+    },
+    "exclusion": ["More than 1 prior line", "Prior irinotecan", "Uncontrolled hypertension", "Bowel obstruction"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-019",
+    "title": "Phase II: MET Inhibitor Tepotinib in MET Exon 14 Skipping NSCLC",
+    "phase": "II",
+    "cancer_type": "NSCLC",
+    "intervention": "Tepotinib 500mg PO daily",
+    "summary": "Highly selective MET inhibitor for MET exon 14 skipping mutation-positive NSCLC, any line of therapy. Based on VISION trial.",
+    "inclusion": {
+      "cancer_types": ["NSCLC"],
+      "required_biomarkers": [{"name": "MET", "status": "Exon 14 skipping mutation"}],
+      "stages": ["IIIB", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "0-2 prior lines"
+    },
+    "exclusion": ["No MET exon 14 mutation", "Prior MET inhibitor", "Active interstitial lung disease"],
+    "status": "Enrolling"
+  },
+  {
+    "trial_id": "NCT-SYNTH-020",
+    "title": "Phase II: Nivolumab + Relatlimab in Advanced Melanoma After Progression on Anti-PD-1",
+    "phase": "II",
+    "cancer_type": "Melanoma",
+    "intervention": "Nivolumab 480mg + Relatlimab 160mg IV q4w (fixed-dose combo)",
+    "summary": "LAG-3 + PD-1 dual blockade in unresectable/metastatic melanoma that progressed on prior anti-PD-1 monotherapy. Based on RELATIVITY-047 mechanism.",
+    "inclusion": {
+      "cancer_types": ["Melanoma"],
+      "required_biomarkers": [],
+      "stages": ["IIIC", "IV"],
+      "max_ecog": 2,
+      "prior_systemic_therapy": "1 prior anti-PD-1 line required"
+    },
+    "exclusion": ["No prior anti-PD-1", "Active autoimmune disease", "Prior anti-LAG-3 therapy", "Active brain metastases"],
+    "status": "Enrolling"
+  }
+]

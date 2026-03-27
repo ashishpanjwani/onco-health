@@ -1,0 +1,113 @@
+PATHOLOGY REPORT & ONCOLOGY CONSULTATION NOTE
+Westlake Comprehensive Cancer Institute — Breast Oncology Program
+====================================================
+
+PATIENT: Angela R. Torres
+MRN: WCI-2024-1187
+DOB: 1979-09-22  |  Age: 44  |  Gender: Female
+Attending Oncologist: Dr. Samuel Chen, MD, PhD
+
+REPORT DATE: March 3, 2024
+SPECIMEN TYPE: Core needle biopsy, left breast — upper outer quadrant
+
+====================================================
+PATHOLOGY FINDINGS
+====================================================
+
+DIAGNOSIS:
+Invasive Ductal Carcinoma (IDC), Left Breast
+No special type (NST)
+Grade 3 (Poorly Differentiated) — Nottingham Score 9/9
+  Tubule formation: 3/3
+  Nuclear pleomorphism: 3/3
+  Mitotic count: 3/3
+
+TUMOR MEASUREMENTS:
+Biopsy-based estimate: 2.8 cm in greatest dimension
+Confirmatory MRI: 3.1 cm primary lesion + 2 satellite nodules (0.4 cm, 0.6 cm)
+  within the same quadrant
+
+LYMPHOVASCULAR INVASION: Present (extensive)
+PERINEURAL INVASION: Not identified
+
+DCIS COMPONENT: Present — high nuclear grade, comedo necrosis, occupying ~20%
+of biopsy area
+
+====================================================
+RECEPTOR STATUS & BIOMARKERS
+====================================================
+
+HORMONE RECEPTOR TESTING (Allred Score):
+- Estrogen Receptor (ER): NEGATIVE (0% nuclear staining, Allred Score 0/8)
+- Progesterone Receptor (PR): NEGATIVE (0% nuclear staining, Allred Score 0/8)
+
+HER2 TESTING:
+- HER2 IHC (4B5 antibody): Score 1+ (Negative)
+- HER2 FISH: Not indicated (IHC 1+)
+- HER2 Status: NEGATIVE
+
+Subtype: Triple-Negative Breast Cancer (TNBC)
+
+ADDITIONAL BIOMARKERS:
+- Ki-67 Proliferation Index: 78% (High — markedly elevated)
+- BRCA1/2 Germline Testing (pending) — ordered 03/03/2024
+- PD-L1 (SP142): Positive — IC score 2+ (immune cells ≥1% to <10%)
+- Androgen Receptor (AR): Negative (0%)
+
+GENOMIC PROFILING (FoundationOne CDx):
+- PIK3CA: Wild-type
+- AKT1: Wild-type
+- PTEN: Loss of function mutation detected (p.R130*)
+- TP53: Mutation detected (p.R248W — likely pathogenic)
+- RB1: Wild-type
+- TMB: 9.1 mutations/Mb (Intermediate)
+- MSI Status: Microsatellite Stable (MSS)
+
+====================================================
+CLINICAL STAGING (AJCC 8th Edition)
+====================================================
+
+Imaging workup (Bilateral mammogram, MRI Breast, CT CAP, Bone Scan — Feb 28, 2024):
+- Primary: 3.1 cm left breast mass, upper outer quadrant
+- Left axillary lymphadenopathy: 3 enlarged nodes, largest 2.1 cm, biopsy-confirmed
+  metastatic adenocarcinoma (lymph node FNA — positive for malignancy)
+- No evidence of distant metastatic disease
+
+Pathologic Staging:
+  T Stage: T2 (3.1 cm primary tumor)
+  N Stage: N2a (4 or more ipsilateral axillary lymph nodes — imaging suggests 3+,
+           surgical staging pending)
+  M Stage: M0
+  Overall Stage: Stage IIIA
+
+Note: Initial staging listed as IIB based on biopsy-accessible nodes; full surgical
+staging will finalize. Clinical stage IIB to IIIA.
+
+====================================================
+CLINICAL HISTORY & TREATMENT PLAN
+====================================================
+
+Presenting symptom: Self-palpated left breast lump, 6 weeks duration
+Family history: Mother — breast cancer at age 51; maternal aunt — ovarian cancer
+Menopausal status: Premenopausal
+Prior breast biopsies: None
+
+ECOG Performance Status: 0
+Karnofsky Performance Score: 100
+
+Comorbidities: None significant
+Current Medications: Oral contraceptive pill (to be discontinued)
+Allergies: NKDA
+
+TREATMENT PLAN:
+Patient elected for neoadjuvant chemotherapy approach prior to surgical discussion.
+Recommended regimen: ddAC x 4 cycles → Paclitaxel weekly x 12 weeks
+  + Pembrolizumab 200mg q3w (per KEYNOTE-522 protocol — PD-L1 positive TNBC)
+
+BRCA testing results awaited — if BRCA1/2 pathogenic variant confirmed,
+olaparib post-completion to be considered (OlympiA data).
+Capecitabine consolidation (CREATE-X) for residual disease post-surgery.
+
+Prior systemic therapy: NONE — treatment-naive
+
+NEXT APPOINTMENT: March 17, 2024 — Port placement + Cycle 1 AC-P + Pembrolizumab

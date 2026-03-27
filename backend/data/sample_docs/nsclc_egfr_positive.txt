@@ -1,0 +1,100 @@
+PATHOLOGY REPORT & CLINICAL NOTE
+Memorial Cancer Center — Thoracic Oncology
+====================================================
+
+PATIENT: Jane M. Hoffman
+MRN: MCH-2024-0042
+DOB: 1966-03-14  |  Age: 58  |  Gender: Female
+Attending Oncologist: Dr. Priya Ramachandran, MD
+
+REPORT DATE: January 15, 2024
+SPECIMEN TYPE: CT-guided core needle biopsy, right upper lobe
+
+====================================================
+PATHOLOGY FINDINGS
+====================================================
+
+DIAGNOSIS:
+Non-Small Cell Lung Carcinoma, Adenocarcinoma
+Primary site: Right upper lobe
+
+GROSS DESCRIPTION:
+Three core needle biopsy fragments received, each measuring 1.2 cm in greatest
+dimension. Fragments are tan-pink, firm, and submitted entirely for histologic
+examination.
+
+MICROSCOPIC DESCRIPTION:
+Sections show invasive adenocarcinoma with a predominantly lepidic growth pattern
+(~60%) and acinar component (~40%). Tumor cells display moderate nuclear pleomorphism
+with prominent nucleoli. No squamous differentiation or neuroendocrine morphology
+identified. No lymphovascular invasion seen in this specimen.
+
+IMMUNOHISTOCHEMISTRY:
+- TTF-1: Positive (strong, diffuse)
+- Napsin-A: Positive
+- p40: Negative
+- CK7: Positive
+- CK20: Negative
+Immunoprofile consistent with primary lung adenocarcinoma.
+
+====================================================
+MOLECULAR / BIOMARKER TESTING
+====================================================
+
+Next-Generation Sequencing (NGS) Panel — FoundationOne CDx:
+- EGFR: MUTATED — Exon 19 deletion (p.E746_A750del)
+- KRAS: Wild-type
+- ALK: Not rearranged (confirmed by FISH — 0/50 cells positive)
+- ROS1: Not rearranged (FISH negative)
+- BRAF: Wild-type (V600E negative)
+- MET: No exon 14 skipping mutation detected
+- RET: Not rearranged
+- ERBB2 (HER2): Wild-type
+- TMB: 4.2 mutations/Mb (Low)
+- MSI Status: Microsatellite Stable (MSS)
+
+PD-L1 Immunohistochemistry (22C3 PharmDx):
+- Tumor Proportion Score (TPS): 45%
+- Combined Positive Score (CPS): 62
+- Interpretation: PD-L1 Positive (intermediate expressors)
+
+====================================================
+CLINICAL STAGING (AJCC 8th Edition)
+====================================================
+
+Radiologic correlation (CT Chest/Abdomen/Pelvis, PET-CT dated Jan 10, 2024):
+- Primary tumor: 3.4 cm mass, right upper lobe, abutting visceral pleura
+- Mediastinal lymph nodes: Two right hilar nodes enlarged (1.1 cm, 0.9 cm)
+  with PET avidity (SUVmax 6.4)
+- No distant metastatic disease identified on imaging
+
+Pathologic Staging:
+  T Stage: T2a (3.4 cm, visceral pleural involvement)
+  N Stage: N1 (ipsilateral hilar lymph node involvement)
+  M Stage: M0 (no distant metastasis)
+  Overall Stage: Stage IIA
+
+====================================================
+CLINICAL HISTORY & TREATMENT
+====================================================
+
+Presenting symptom: New onset hemoptysis x 3 weeks, progressive dyspnea on exertion
+Smoking history: Former smoker, 15 pack-years, quit 2018
+Comorbidities: Hypertension (well-controlled), Type 2 DM (diet-controlled)
+
+ECOG Performance Status: 1
+Karnofsky Performance Score: 80
+
+Current Medications: Lisinopril 10mg daily, Metformin 500mg BID
+Allergies: Penicillin (rash)
+
+TREATMENT PLAN:
+Given Stage IIA NSCLC with EGFR Exon 19 deletion, patient is being evaluated for
+surgical resection (right upper lobectomy) vs. definitive concurrent chemoradiation.
+Multidisciplinary tumor board discussion scheduled 01/22/2024.
+
+Patient has NOT received any prior systemic therapy for lung cancer.
+Adjuvant osimertinib post-resection to be considered per ADAURA trial data.
+
+PLAN DISCUSSED WITH PATIENT: Yes
+NEXT APPOINTMENT: Jan 22, 2024 — Tumor Board Review

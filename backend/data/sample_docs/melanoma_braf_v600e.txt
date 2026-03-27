@@ -1,0 +1,104 @@
+ONCOLOGY CONSULTATION NOTE — MELANOMA PROGRAM
+Sunridge Dermatologic Oncology Center
+====================================================
+
+PATIENT: David L. Kim
+MRN: SDO-2023-0334
+DOB: 1971-05-30  |  Age: 52  |  Gender: Male
+Attending Oncologist: Dr. Alicia Fernandez, MD
+
+NOTE DATE: November 10, 2023
+VISIT TYPE: Post-surgical consultation — adjuvant therapy planning
+
+====================================================
+PATHOLOGY — PRIMARY LESION (Wide Excision, Sep 2023)
+====================================================
+
+DIAGNOSIS:
+Malignant Melanoma — Left Posterior Shoulder
+AJCC 8th Edition Pathologic Stage: Stage IIIB
+
+HISTOPATHOLOGY:
+- Breslow Thickness: 4.1 mm (pT4b)
+- Clark Level: V (invasion into subcutaneous fat)
+- Ulceration: Present
+- Mitotic Rate: 8/mm²
+- Tumor-infiltrating lymphocytes: Brisk (non-brisk pattern)
+- Microsatellitosis: Absent
+- Regression: Focal (<75%)
+- Lymphovascular invasion: Present
+- Margins: R0 — deep margin 8mm clear, peripheral margins clear
+
+SENTINEL LYMPH NODE BIOPSY (SLNB — Sep 2023):
+- 3 sentinel nodes sampled (left axilla)
+- 2/3 nodes positive for metastatic melanoma
+- Largest deposit: 3.2 mm (subcapsular + parenchymal)
+- Extracapsular extension: Not identified
+
+COMPLETION LYMPH NODE DISSECTION (Oct 2023):
+- 14 additional nodes retrieved
+- 1/14 additional nodes positive (microscopic deposit, 0.4 mm)
+- Total positive nodes: 3/17
+
+====================================================
+MOLECULAR PROFILING
+====================================================
+
+BRAF Mutation Analysis (PCR + Sanger Sequencing):
+- BRAF V600E: DETECTED — positive (high-level somatic mutation)
+- BRAF V600K: Not detected
+
+Extended Melanoma NGS Panel:
+- NRAS: Wild-type (Q61 wild-type)
+- KIT: Wild-type (exons 9, 11, 13, 17)
+- NF1: Wild-type
+- CDKN2A: Loss detected (homozygous deletion)
+- TERT promoter: C228T mutation detected
+- TP53: Wild-type
+
+PD-L1 Expression (SP263 assay):
+- Combined Positive Score (CPS): 8
+- Tumor cell staining: 5%
+- Immune cell staining: 15%
+
+Tumor Mutational Burden: 22 mutations/Mb (High)
+
+====================================================
+STAGING (AJCC 8th Edition)
+====================================================
+
+  T Stage: T4b (Breslow >4mm + ulceration)
+  N Stage: N2b (2–3 clinically occult nodes)
+  M Stage: M0 (no distant metastasis — staging CT and PET-CT negative)
+  Overall Stage: Stage IIIB
+
+PET-CT (Oct 30, 2023): No FDG-avid distant metastatic disease.
+MRI Brain: No intracranial metastases.
+
+====================================================
+TREATMENT HISTORY & PLAN
+====================================================
+
+SURGERY: Wide local excision + SLNB (Sep 2023) + CLND (Oct 2023) — complete
+Prior systemic therapy: NONE
+
+ECOG Performance Status: 0
+Karnofsky Performance Score: 100
+Comorbidities: Seasonal allergic rhinitis (mild)
+Medications: Loratadine 10mg PRN
+Allergies: NKDA
+
+ADJUVANT THERAPY PLAN:
+Given Stage IIIB melanoma with BRAF V600E mutation, options discussed:
+1. Dabrafenib + Trametinib x 12 months (COMBI-AD — OS benefit in BRAF V600E/K)
+2. Pembrolizumab x 12 months (KEYNOTE-716 — high TMB, PD-L1 positive)
+3. Nivolumab x 12 months (CheckMate 238)
+
+Patient preference and tumor board recommendation: Dabrafenib 150mg BID +
+Trametinib 2mg daily x 12 months, given BRAF V600E status and COMBI-AD data.
+
+Baseline labs, ECHO (EF 65%), ophthalmology clearance obtained.
+Treatment to start November 17, 2023.
+
+RECURRENCE SURVEILLANCE: Clinical exam + CT CAP q3 months x 2 years,
+MRI Brain q6 months x 2 years
