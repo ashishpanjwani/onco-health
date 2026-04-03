@@ -1,137 +1,228 @@
-import Link from "next/link";
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { api, PatientSummary, Sample } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  FileSearch,
-  FlaskConical,
-  ClipboardList,
-  BarChart3,
-  ArrowRight,
-  Dna,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { Loader2, Plus, FlaskConical, ClipboardList, Trash2, FileSearch, BarChart3, ChevronRight } from "lucide-react";
 
-const FEATURES = [
-  {
-    href: "/analyze",
-    icon: FileSearch,
-    color: "bg-blue-50 text-blue-600",
-    title: "Document Analysis",
-    description:
-      "Paste any pathology report or clinical note. The extraction agent returns structured diagnosis, TNM staging, biomarkers, and treatment history — with per-field confidence scores.",
-    cta: "Analyze a document",
-  },
-  {
-    href: "/trials",
-    icon: FlaskConical,
-    color: "bg-violet-50 text-violet-600",
-    title: "Clinical Trial Matching",
-    description:
-      "Patient profile is matched against 20 synthetic trials using AI semantic reasoning. Returns top 5 with eligibility verdict, criteria met/unmet, and match rationale.",
-    cta: "Match trials",
-  },
-  {
-    href: "/visit-prep",
-    icon: ClipboardList,
-    color: "bg-emerald-50 text-emerald-600",
-    title: "Visit Prep",
-    description:
-      "Generate a structured pre-visit oncologist summary: disease status, molecular profile table, treatment summary, key discussion points, and pre-visit checklist.",
-    cta: "Generate summary",
-  },
-  {
-    href: "/evaluation",
-    icon: BarChart3,
-    color: "bg-orange-50 text-orange-600",
-    title: "Evaluation Dashboard",
-    description:
-      "Run the extraction agent against 5 annotated ground-truth cases. Measure field-level accuracy, biomarker recall, F1 score, and completeness — with LLM-as-judge scoring.",
-    cta: "Run evaluation",
-  },
-];
-
-const HOW_IT_WORKS = [
-  {
-    icon: FileSearch,
-    step: "01",
-    title: "Ingest",
-    body: "Unstructured clinical text — pathology reports, progress notes, genomic panels — is fed to the extraction agent.",
-  },
-  {
-    icon: Dna,
-    step: "02",
-    title: "Extract",
-    body: "An AI extraction agent parses structured oncology data: diagnosis, TNM staging, biomarkers, treatment history, ECOG status.",
-  },
-  {
-    icon: FlaskConical,
-    step: "03",
-    title: "Match & Summarise",
-    body: "The structured profile is used for trial matching and visit prep generation — downstream agents that build on the extraction.",
-  },
-  {
-    icon: ShieldCheck,
-    step: "04",
-    title: "Evaluate",
-    body: "Every extraction is scored against ground truth. Field-level accuracy, recall, F1, and failure modes are tracked continuously.",
-  },
-];
-
-export default function DashboardPage() {
+function StatusBadge({ active, label }: { active: boolean; label: string }) {
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      {/* Hero */}
-      <div className="mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold mb-3">
-          <Zap className="w-3.5 h-3.5" /> AI-Native Oncology Platform
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
+      active ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-400"
+    }`}>
+      {label}
+    </span>
+  );
+}
+
+export default function PatientsPage() {
+  const router = useRouter();
+  const [patients, setPatients] = useState<PatientSummary[]>([]);
+  const [loadingPatients, setLoadingPatients] = useState(true);
+  const [showNew, setShowNew] = useState(false);
+  const [docText, setDocText] = useState("");
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [loadingSample, setLoadingSample] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.listPatients()
+      .then(setPatients)
+      .catch(() => {})
+      .finally(() => setLoadingPatients(false));
+    api.getSamples().then(setSamples).catch(() => {});
+  }, []);
+
+  const loadSample = async (id: string) => {
+    setLoadingSample(id);
+    try {
+      const { text } = await api.getSample(id);
+      setDocText(text);
+      setCreateError(null);
+    } catch {
+      setCreateError("Failed to load sample.");
+    } finally {
+      setLoadingSample(null);
+    }
+  };
+
+  const createPatient = async () => {
+    if (!docText.trim()) return;
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const result = await api.createPatient(docText);
+      if (result.error) {
+        const msg = (result as { message?: string }).message || result.error;
+        setCreateError(msg);
+        return;
+      }
+      router.push(`/patients/${result.id}`);
+    } catch (e: unknown) {
+      setCreateError(e instanceof Error ? e.message : "Failed to create patient.");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const deletePatient = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDeletingId(id);
+    try {
+      await api.deletePatient(id);
+      setPatients((prev) => prev.filter((p) => p.id !== id));
+    } catch {
+      // ignore
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Patients</h1>
+          <p className="text-slate-500 text-sm mt-0.5">
+            {patients.length > 0
+              ? `${patients.length} patient${patients.length !== 1 ? "s" : ""} on record`
+              : "No patients yet"}
+          </p>
         </div>
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">OncoAgent</h1>
-        <p className="text-slate-500 text-base max-w-2xl leading-relaxed">
-          An agentic AI layer for oncology records. Paste any clinical document — pathology
-          report, genomic panel, progress note — and get structured extraction, trial matching,
-          visit prep, and reliability evaluation in seconds.
-        </p>
+        <button
+          onClick={() => { setShowNew((v) => !v); setCreateError(null); setDocText(""); }}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200"
+        >
+          <Plus className="w-4 h-4" />
+          New Patient
+        </button>
       </div>
 
-      {/* Feature cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-        {FEATURES.map(({ href, icon: Icon, color, title, description, cta }) => (
-          <Link key={href} href={href}>
-            <Card className="h-full hover:border-blue-300 hover:shadow-md transition-all cursor-pointer group">
-              <CardContent className="pt-5 pb-5">
-                <div className={`inline-flex p-2.5 rounded-lg ${color} mb-3`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h2 className="text-base font-semibold text-slate-800 mb-1">{title}</h2>
-                <p className="text-sm text-slate-500 leading-relaxed mb-4">{description}</p>
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:gap-2 transition-all">
-                  {cta} <ArrowRight className="w-4 h-4" />
-                </span>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
+      {/* New patient panel */}
+      {showNew && (
+        <Card className="mb-6 border-blue-200 shadow-sm">
+          <CardContent className="pt-4 space-y-3">
+            <p className="text-sm font-semibold text-slate-700">Paste a clinical document to create a patient record</p>
 
-      {/* How it works */}
-      <div className="border-t border-slate-100 pt-8">
-        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-5">
-          How It Works
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {HOW_IT_WORKS.map(({ icon: Icon, step, title, body }) => (
-            <div key={step} className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-300">{step}</span>
-                <Icon className="w-4 h-4 text-slate-400" />
+            {/* Sample loaders */}
+            {samples.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {samples.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => loadSample(s.id)}
+                    disabled={loadingSample === s.id}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors"
+                  >
+                    {loadingSample === s.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileSearch className="w-3 h-3" />}
+                    {s.label}
+                  </button>
+                ))}
               </div>
-              <p className="text-sm font-semibold text-slate-700">{title}</p>
-              <p className="text-xs text-slate-500 leading-relaxed">{body}</p>
+            )}
+
+            <textarea
+              value={docText}
+              onChange={(e) => setDocText(e.target.value)}
+              placeholder="Paste a pathology report or clinical note…"
+              rows={8}
+              className="w-full text-sm border border-slate-200 rounded-xl p-3 resize-none focus:outline-none focus:ring-2 focus:ring-blue-300 font-mono"
+            />
+
+            {createError && (
+              <p className="text-sm text-red-600">{createError}</p>
+            )}
+
+            <div className="flex gap-2">
+              <button
+                onClick={createPatient}
+                disabled={creating || !docText.trim()}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              >
+                {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                {creating ? "Analyzing & Saving…" : "Analyze & Save Patient"}
+              </button>
+              <button
+                onClick={() => setShowNew(false)}
+                className="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Patient list */}
+      {loadingPatients ? (
+        <div className="flex items-center justify-center py-16 text-slate-400">
+          <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      ) : patients.length === 0 && !showNew ? (
+        <div className="text-center py-20 text-slate-400">
+          <p className="text-base font-medium">No patients yet</p>
+          <p className="text-sm mt-1">Click <span className="font-semibold">New Patient</span> to get started</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {patients.map((p) => (
+            <div
+              key={p.id}
+              onClick={() => router.push(`/patients/${p.id}`)}
+              className="flex items-center justify-between px-4 py-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-300 hover:shadow-sm cursor-pointer transition-all group"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-800 truncate">{p.label}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {new Date(p.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  </p>
+                </div>
+                <div className="flex gap-1.5 shrink-0">
+                  <StatusBadge active={p.has_trial_matches} label="Trials" />
+                  <StatusBadge active={p.has_visit_prep} label="Visit Prep" />
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={(e) => deletePatient(p.id, e)}
+                  disabled={deletingId === p.id}
+                  className="p-1.5 text-slate-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                >
+                  {deletingId === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                </button>
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-blue-400 transition-colors" />
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      )}
 
+      {/* Tools footer */}
+      <div className="mt-12 border-t border-slate-100 pt-6">
+        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-3">Standalone Tools</p>
+        <div className="flex gap-3">
+          {[
+            { href: "/analyze", icon: FileSearch, label: "Document Analysis" },
+            { href: "/trials", icon: FlaskConical, label: "Trial Matching" },
+            { href: "/visit-prep", icon: ClipboardList, label: "Visit Prep" },
+            { href: "/evaluation", icon: BarChart3, label: "Evaluation" },
+          ].map(({ href, icon: Icon, label }) => (
+            <a
+              key={href}
+              href={href}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {label}
+            </a>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

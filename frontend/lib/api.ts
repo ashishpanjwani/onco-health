@@ -30,7 +30,35 @@ async function get<T>(path: string): Promise<T> {
   return res.json();
 }
 
+async function del(path: string): Promise<void> {
+  const res = await fetch(`${BASE_URL}${path}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+}
+
+async function patch<T>(path: string, body: unknown = {}): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+    return res.json();
+  } catch (e: unknown) {
+    if (e instanceof Error && e.name === "AbortError") {
+      throw new Error("Request timed out. Please try again.");
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const api = {
+  // Standalone tools
   analyze: (document: string) =>
     post<ExtractionResult>("/api/analyze", { document }),
 
@@ -41,10 +69,22 @@ export const api = {
     post<VisitPrepResult>("/api/visit-prep", { extraction }),
 
   getSamples: () => get<Sample[]>("/api/samples"),
-
   getSample: (name: string) => get<{ text: string }>(`/api/samples/${name}`),
-
   runEvaluation: () => post<EvaluationReport>("/api/evaluate/run", {}),
+
+  // Patients
+  listPatients: () => get<PatientSummary[]>("/api/patients"),
+  createPatient: (document: string) =>
+    post<{ id: string; label: string; extraction: ExtractionResult } & { error?: string; message?: string }>(
+      "/api/patients",
+      { document }
+    ),
+  getPatient: (id: string) => get<PatientRecord>(`/api/patients/${id}`),
+  runTrialsForPatient: (id: string) =>
+    patch<TrialMatchResult>(`/api/patients/${id}/trials`),
+  runVisitPrepForPatient: (id: string) =>
+    patch<VisitPrepResult>(`/api/patients/${id}/visit-prep`),
+  deletePatient: (id: string) => del(`/api/patients/${id}`),
 };
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -117,6 +157,20 @@ export interface TrialMatchResult {
 export interface VisitPrepResult {
   summary: string;
   patient_profile: string;
+}
+
+export interface PatientSummary {
+  id: string;
+  label: string;
+  created_at: string;
+  has_trial_matches: boolean;
+  has_visit_prep: boolean;
+}
+
+export interface PatientRecord extends PatientSummary {
+  extraction: ExtractionResult;
+  trial_matches: TrialMatchResult | null;
+  visit_prep: string | null;
 }
 
 export interface CaseResult {

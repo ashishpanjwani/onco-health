@@ -4,7 +4,7 @@ import re
 
 import anthropic
 
-client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+client = anthropic.AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
 SYSTEM_PROMPT = """You are a clinical trial matching specialist with expertise in oncology eligibility
 criteria. Given a patient's extracted oncology profile and a list of clinical trials, you identify
@@ -15,6 +15,11 @@ inclusion criteria and has no clear exclusion criteria violations. Return ONLY v
 
 MATCHING_PROMPT = """Match the following patient profile against the provided clinical trials.
 Return the top 5 most relevant trials, ranked by eligibility confidence.
+
+Each trial may have either:
+- An `eligibility_criteria` field containing free-form inclusion/exclusion criteria text, OR
+- Structured `inclusion` and `exclusion` fields
+Read whichever is present to determine patient eligibility.
 
 PATIENT PROFILE:
 {patient_profile}
@@ -103,23 +108,27 @@ async def match_trials(extraction: dict, trials: list) -> dict:
     # Send only essential trial fields to keep prompt focused
     trials_summary = []
     for t in trials:
-        trials_summary.append({
+        entry: dict = {
             "trial_id": t["trial_id"],
             "title": t["title"],
             "phase": t["phase"],
             "cancer_type": t["cancer_type"],
             "intervention": t["intervention"],
-            "summary": t["summary"],
-            "inclusion": t["inclusion"],
-            "exclusion": t["exclusion"],
-        })
+        }
+        if t.get("eligibility_criteria"):
+            entry["eligibility_criteria"] = t["eligibility_criteria"]
+        else:
+            entry["summary"] = t.get("summary", "")
+            entry["inclusion"] = t.get("inclusion", {})
+            entry["exclusion"] = t.get("exclusion", [])
+        trials_summary.append(entry)
 
     prompt = MATCHING_PROMPT.format(
         patient_profile=patient_profile,
         trials_json=json.dumps(trials_summary, indent=2),
     )
 
-    message = client.messages.create(
+    message = await client.messages.create(
         model="claude-sonnet-4-6",
         max_tokens=3000,
         messages=[{"role": "user", "content": prompt}],

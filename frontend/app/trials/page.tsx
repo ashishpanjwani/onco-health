@@ -150,7 +150,7 @@ export default function TrialsPage() {
     <div className="p-6 max-w-5xl mx-auto">
       <h1 className="text-2xl font-bold text-slate-900 mb-1">Clinical Trial Matching</h1>
       <p className="text-slate-500 text-sm mb-6">
-        Paste a clinical document to extract patient data and match against {totalEvaluated ?? 20} trials.
+        Paste a clinical document to extract patient data and match against recruiting trials from ClinicalTrials.gov{totalEvaluated ? ` — ${totalEvaluated} trials evaluated` : ""}.
       </p>
 
       {/* Input */}
@@ -199,7 +199,7 @@ export default function TrialsPage() {
       {loading && (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-500 text-sm">
           <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-          <p>Extracting data then matching against {totalEvaluated ?? 20} trials…</p>
+          <p>Extracting data then matching against recruiting trials…</p>
         </div>
       )}
 

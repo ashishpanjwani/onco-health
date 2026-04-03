@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
+  Users,
   FileSearch,
   FlaskConical,
   ClipboardList,
@@ -13,7 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/", label: "Patients", icon: Users },
   { href: "/analyze", label: "Document Analysis", icon: FileSearch },
   { href: "/trials", label: "Trial Matching", icon: FlaskConical },
   { href: "/visit-prep", label: "Visit Prep", icon: ClipboardList },
@@ -39,28 +39,31 @@ export function Sidebar() {
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-0.5">
         <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-3 mb-3">
-          Workspace
+          Navigation
         </p>
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+          const active = pathname === href || pathname.startsWith("/patients");
+          const isPatients = href === "/";
           return (
             <Link
               key={href}
               href={href}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all",
-                active
+                (isPatients ? active && pathname === "/" || pathname.startsWith("/patients") : pathname === href)
                   ? "bg-blue-600 text-white shadow-md shadow-blue-200"
                   : "text-slate-500 hover:bg-blue-50 hover:text-slate-800"
               )}
             >
-              <Icon className={cn("w-4 h-4 shrink-0", active ? "text-white" : "text-slate-400")} />
+              <Icon className={cn("w-4 h-4 shrink-0",
+                (isPatients ? pathname === "/" || pathname.startsWith("/patients") : pathname === href)
+                  ? "text-white" : "text-slate-400"
+              )} />
               {label}
             </Link>
           );
         })}
       </nav>
-
     </aside>
   );
 }
