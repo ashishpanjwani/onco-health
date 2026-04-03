@@ -27,6 +27,7 @@ export default function PatientsPage() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [showAllSamples, setShowAllSamples] = useState(false);
 
   useEffect(() => {
     api.listPatients()
@@ -111,7 +112,7 @@ export default function PatientsPage() {
             {/* Sample loaders */}
             {samples.length > 0 && (
               <div className="flex flex-wrap gap-2">
-                {samples.map((s) => (
+                {(showAllSamples ? samples : samples.slice(0, 4)).map((s) => (
                   <button
                     key={s.id}
                     onClick={() => loadSample(s.id)}
@@ -122,6 +123,14 @@ export default function PatientsPage() {
                     {s.label}
                   </button>
                 ))}
+                {samples.length > 4 && (
+                  <button
+                    onClick={() => setShowAllSamples((v) => !v)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
+                  >
+                    {showAllSamples ? "Show less" : `+${samples.length - 4} more`}
+                  </button>
+                )}
               </div>
             )}
 

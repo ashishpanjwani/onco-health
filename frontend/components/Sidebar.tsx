@@ -38,10 +38,7 @@ export function Sidebar() {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-0.5">
-        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-3 mb-3">
-          Navigation
-        </p>
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+{NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith("/patients");
           const isPatients = href === "/";
           return (

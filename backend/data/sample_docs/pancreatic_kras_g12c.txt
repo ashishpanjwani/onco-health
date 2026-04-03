@@ -1,0 +1,34 @@
+GASTROINTESTINAL ONCOLOGY CLINIC NOTE
+Patient: Female, 61 years old
+Date: 2024-01-30
+
+DIAGNOSIS: Metastatic Pancreatic Ductal Adenocarcinoma (PDAC), KRAS G12C mutated
+
+HISTORY:
+Patient presented in October 2023 with a 3-month history of painless jaundice, weight loss (8 kg), and new-onset diabetes. CT scan revealed a 3.8 cm mass in the head of the pancreas with involvement of the superior mesenteric vein and portal vein confluence, deemed borderline resectable. CT also showed 4 liver metastases (largest 2.1 cm), confirming metastatic disease at presentation. CA 19-9: 14,200 U/mL.
+
+EUS-guided biopsy confirmed moderately differentiated pancreatic ductal adenocarcinoma. Germline genetic testing: negative for BRCA1, BRCA2, PALB2, ATM. Somatic NGS via Foundation One CDx performed.
+
+MOLECULAR PROFILING (FoundationOne CDx):
+- KRAS: G12C mutation (uncommon PDAC variant, ~1-2%)
+- CDKN2A: Homozygous deletion
+- SMAD4: Loss of function (frameshift)
+- TP53: R248W mutation
+- BRCA1/2: Wild-type
+- NTRK fusion: Not detected
+- MSI: MSS
+- TMB: 3 mut/Mb
+- HER2: Not amplified
+
+TREATMENT HISTORY:
+1. Gemcitabine + nab-paclitaxel × 4 cycles (Nov 2023–Jan 2024): Best response stable disease, now progression. CA 19-9 rose from 14,200 to 22,800 U/mL.
+
+CURRENT STATUS:
+- CA 19-9: 22,800 U/mL (rising)
+- Weight: 54 kg (BMI 20.1)
+- Bilirubin: 1.4 mg/dL (biliary stent in place)
+- ECOG PS: 1
+- New liver lesions on interval CT
+
+ASSESSMENT:
+Metastatic PDAC, progressing after first-line gemcitabine/nab-paclitaxel. KRAS G12C mutation identified — potential candidate for sotorasib or adagrasib-based combinations in clinical trial setting. Second-line FOLFIRINOX being considered pending performance status tolerance. Patient enrolled in molecular tumor board.

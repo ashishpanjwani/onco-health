@@ -1,0 +1,36 @@
+HEMATOLOGY / ONCOLOGY INPATIENT CONSULT
+Patient: Male, 42 years old
+Date: 2024-04-08
+
+DIAGNOSIS: Chronic Myeloid Leukemia (CML), myeloid blast crisis — T315I mutation
+
+HISTORY:
+Patient diagnosed with CML chronic phase in 2019. Started on imatinib 400mg daily with initial cytogenetic response (BCR-ABL PCR 0.8% IS at 3 months). Lost major molecular response by 2021 (BCR-ABL 12% IS). Switched to dasatinib 100mg daily.
+
+Dasatinib resistance emerged in mid-2022. Mutation analysis revealed T315I gatekeeper mutation. Switched to ponatinib 45mg daily in September 2022 with dose reduction to 15mg after 3 months per protocol. Achieved major cytogenetic response.
+
+Presented to ED in March 2024 with fatigue, fever, bone pain. CBC showed blasts >20% (28% blasts on differential). Bone marrow biopsy confirmed myeloid blast crisis with complex karyotype (Philadelphia chromosome + trisomy 8 + del(17p)).
+
+CYTOGENETICS / MOLECULAR:
+- BCR-ABL1 (p210): Positive, IS 89%
+- T315I mutation: Confirmed by Sanger sequencing
+- Additional ABL kinase domain mutations: None
+- Complex karyotype: t(9;22), +8, del(17p)
+- TP53 deletion: Confirmed by FISH
+
+TREATMENT HISTORY:
+1. Imatinib 400mg daily (2019–2021) — lost MR3
+2. Dasatinib 100mg daily (2021–2022) — resistance, T315I identified
+3. Ponatinib 45→15mg daily (Sep 2022–Feb 2024) — MCyR, then blast crisis
+
+CURRENT STATUS:
+- WBC: 48.2 × 10⁹/L
+- Blasts: 28%
+- Hemoglobin: 7.4 g/dL (transfusion-dependent)
+- Platelets: 32 × 10⁹/L
+- LDH: 1,840 U/L
+
+PERFORMANCE STATUS: ECOG 2
+
+ASSESSMENT:
+CML myeloid blast crisis with T315I mutation, complex karyotype. Asciminib (STAMP inhibitor) being considered — active against T315I at higher doses (200mg BID). Allogeneic stem cell transplant evaluation initiated. Clinical trial enrollment for novel BCR-ABL inhibitors in blast crisis being explored.

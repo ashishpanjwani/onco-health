@@ -1,0 +1,32 @@
+GYNECOLOGIC ONCOLOGY CLINIC NOTE
+Patient: Female, 54 years old
+Date: 2024-02-20
+
+DIAGNOSIS: High-Grade Serous Ovarian Carcinoma (HGSOC), Stage IIIC, recurrent platinum-resistant
+
+HISTORY:
+Patient initially diagnosed with HGSOC in May 2021 following exploratory laparotomy for pelvic mass. Underwent optimal cytoreductive surgery with residual disease <1cm. CA-125 at diagnosis: 1,240 U/mL.
+
+Completed 6 cycles of carboplatin/paclitaxel (first-line) with complete clinical response. CA-125 normalized to 12 U/mL. Initiated olaparib maintenance therapy given BRCA1 mutation.
+
+Recurrence detected December 2023 (CA-125 rise to 340 U/mL, confirmed on CT). Recurrence occurred within 6 months of last platinum, defining platinum-resistant disease. Received single-agent pegylated liposomal doxorubicin (PLD) × 4 cycles — partial response then progression. CA-125 now 890 U/mL.
+
+MOLECULAR PROFILING:
+- Germline BRCA1: Pathogenic variant (c.5266dupC, p.Gln1756Profs*74) — hereditary breast and ovarian cancer syndrome
+- Homologous recombination deficiency (HRD): Positive (score 52)
+- TP53: Mutated (R175H)
+- CCNE1 amplification: Not detected
+- KRAS: Wild-type
+- PD-L1: CPS 4
+
+TREATMENT HISTORY:
+1. Carboplatin AUC6 + Paclitaxel 175 mg/m² × 6 cycles (May–Oct 2021) — CR
+2. Olaparib 300mg BID maintenance (Nov 2021–Nov 2023) — disease-free until recurrence
+3. Pegylated liposomal doxorubicin 40 mg/m² Q4W × 4 cycles (Jan–Apr 2024) — PD
+
+PERFORMANCE STATUS: ECOG 1
+CURRENT CA-125: 890 U/mL
+WEIGHT: 62 kg
+
+ASSESSMENT:
+Platinum-resistant recurrent HGSOC, BRCA1-mutated, post-olaparib. Discussing mirvetuximab soravtansine (FRα-targeted ADC) given folate receptor alpha positivity (IHC 2+, ≥75% cells). Clinical trial options being reviewed.

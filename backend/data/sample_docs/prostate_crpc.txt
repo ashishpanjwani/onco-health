@@ -1,0 +1,36 @@
+UROLOGY / ONCOLOGY CLINIC NOTE
+Patient: Male, 68 years old
+Date: 2024-03-15
+
+DIAGNOSIS: Castration-Resistant Prostate Cancer (CRPC), metastatic
+
+HISTORY:
+Patient initially diagnosed with Gleason 4+5=9 (Grade Group 5) prostate adenocarcinoma in 2021 via transrectal ultrasound-guided biopsy. PSA at diagnosis: 48.2 ng/mL. Started on androgen deprivation therapy (ADT) with leuprolide acetate in March 2021. Achieved PSA nadir of 0.4 ng/mL by August 2021. Castrate testosterone levels confirmed (<20 ng/dL).
+
+PSA progression noted in January 2023 (PSA 12.7 ng/mL) despite castrate testosterone. Bone scan revealed new osseous metastases in the lumbar spine, sacrum, and right iliac wing. CT chest/abdomen/pelvis showed mediastinal lymphadenopathy. PSMA PET/CT confirmed widespread skeletal and nodal disease.
+
+MOLECULAR PROFILING:
+- Germline BRCA2: Pathogenic variant (c.5946delT, p.Ser1982Argfs*22)
+- Somatic AR amplification: Present
+- PTEN loss: Present (IHC)
+- CDK12 mutation: Not detected
+- MSI status: MSS
+- TMB: 4 mut/Mb
+- ATM: Wild-type
+
+CURRENT TREATMENT:
+- Enzalutamide 160mg daily (initiated Feb 2023) — PSA response initially, now progressing (PSA 34.1 ng/mL)
+- Leuprolide acetate 22.5mg Q3 months (ongoing)
+- Zoledronic acid 4mg IV Q4 weeks (bone protection)
+
+PERFORMANCE STATUS: ECOG 1
+
+LABS:
+- PSA: 34.1 ng/mL (rising)
+- Testosterone: 14 ng/dL (castrate)
+- Hemoglobin: 11.2 g/dL
+- ALP: 189 U/L (elevated)
+- LDH: 278 U/L
+
+ASSESSMENT:
+Metastatic CRPC, BRCA2-mutated, progressing on enzalutamide. Given germline BRCA2 mutation, patient is a candidate for PARP inhibitor therapy (olaparib or rucaparib). Discussing clinical trial enrollment for novel AR-directed therapies combined with PARP inhibition.

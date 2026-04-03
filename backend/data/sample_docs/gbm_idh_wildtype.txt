@@ -1,0 +1,38 @@
+NEURO-ONCOLOGY CLINIC NOTE
+Patient: Male, 57 years old
+Date: 2024-03-22
+
+DIAGNOSIS: Glioblastoma (GBM), IDH-wildtype, MGMT promoter unmethylated, recurrent
+
+HISTORY:
+Patient initially presented in July 2022 with progressive headaches, word-finding difficulty, and right-sided weakness. MRI brain showed a 5.2 cm heterogeneously enhancing mass in the left temporal lobe with significant surrounding edema and midline shift. Underwent gross total resection in August 2022.
+
+Pathology: Glioblastoma, IDH-wildtype, WHO Grade 4. MGMT promoter: Unmethylated. Completed standard Stupp protocol (temozolomide 75 mg/m²/day concurrent with 60 Gy radiation in 30 fractions), followed by adjuvant temozolomide 150–200 mg/m²/day × 5 days Q28 days for 6 cycles. Completed adjuvant temozolomide April 2023.
+
+MRI surveillance in November 2023 showed new enhancing lesion in the left parietal lobe, outside the radiation field, consistent with recurrence. Confirmed as recurrence vs. pseudoprogression via MR spectroscopy and DSC perfusion imaging (high rCBV). Re-resection performed December 2023.
+
+MOLECULAR PROFILING:
+- IDH1/IDH2: Wild-type (confirmed by sequencing)
+- MGMT promoter methylation: Unmethylated
+- EGFR amplification: Present
+- EGFRvIII: Positive
+- TERT promoter mutation: C228T
+- PTEN loss: Present
+- CDKN2A/B homozygous deletion: Present
+- ATRX: Retained
+- 1p/19q codeletion: Absent
+
+TREATMENT HISTORY:
+1. Surgical resection (Aug 2022) — GTR
+2. Temozolomide + RT (Stupp protocol, Sep–Oct 2022)
+3. Adjuvant temozolomide × 6 cycles (Nov 2022–Apr 2023)
+4. Re-resection at recurrence (Dec 2023)
+
+CURRENT STATUS:
+- KPS: 80
+- Dexamethasone: 4mg BID (being tapered)
+- MRI post-re-resection: Minimal residual enhancement
+- Steroid-dependent for symptom control
+
+ASSESSMENT:
+Recurrent GBM, IDH-wildtype, MGMT unmethylated, EGFRvIII positive. Given EGFRvIII expression, evaluating eligibility for EGFRvIII-targeted therapies (depatuxizumab mafodotin combinations, CAR-T trials). Bevacizumab + lomustine being considered as standard salvage. Clinical trial preferred given poor prognosis with conventional salvage therapy.
