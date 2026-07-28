@@ -44,7 +44,7 @@ Every agent is a Claude API call with a carefully structured prompt. No vector d
 
 - **Frontend:** Next.js 16 · Tailwind CSS v4 · shadcn/ui
 - **Backend:** Python FastAPI · Anthropic Claude API
-- **Deployment:** Vercel (frontend) · Fly.io (backend)
+- **Deployment:** Vercel (frontend) · Render (backend)
 - **Data:** Synthetic oncology records covering NSCLC, Breast, Colorectal, and Melanoma
 
 ---
