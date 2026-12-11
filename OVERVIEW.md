@@ -55,25 +55,6 @@ The **Visit Prep Agent** produces a one-page pre-visit summary for the oncologis
 - **Key discussion points** for the appointment
 - **Pre-visit checklist** (labs, imaging, referrals to order)
 
-### 4. Measures its own accuracy
-**Trial matching** is measured against a public benchmark: **TREC Clinical Trials** (NIST, 2021–2022). It provides cancer patient descriptions written by clinicians, and trials that medical experts judged for each patient as eligible, excluded or not relevant. OncoAgent runs its full criterion-by-criterion check on 150 of those patient–trial pairs (15 patients) and reports:
-
-- **Ranking quality** (NDCG@5, and the share of eligible trials in the top 5), compared with keyword search and with random order
-- How many expert-eligible trials it kept, and how many ineligible ones it ruled out
-- A table of expert judgment against OncoAgent's verdict
-- How many evidence quotes were found word for word in the patient text, plus the run's cost and time
-
-Neither the patients nor the judgments were written or changed by us, so this answers "does it actually work?" on data we didn't touch.
-
-**Document extraction** runs the Extraction Agent on 5 hand-annotated test cases and compares the output with the correct answers. It reports:
-
-- Accuracy per field (cancer type, stage, ECOG and so on)
-- Biomarker accuracy
-- Precision, recall and F1 score
-- An "LLM-as-judge" score for free-text fields, where Claude grades whether the meaning matches
-
-This shows how far the AI's output can be trusted, rather than just asserting that it works.
-
 ---
 
 ### 2b. Screens the whole patient list for one trial
@@ -96,7 +77,7 @@ A typical flow:
 2. **Screen a trial**: on **Trial Screening**, pick an open trial and review the ranked candidates, their evidence and what still needs confirming.
 3. **Look at one patient**: their page shows the extracted summary, **Matching Trials**, **Visit Prep** and the **Source Record** behind every evidence quote.
 
-**Quick Analysis** tries OncoAgent on any document without saving it (extracted data, matching trials, visit prep), with a button to save it as a patient. **Evaluation** measures extraction accuracy.
+**Quick Analysis** tries OncoAgent on any document without saving it (extracted data, matching trials, visit prep), with a button to save it as a patient.
 
 ## How it works (in brief)
 
@@ -107,8 +88,7 @@ Clinical document (free text)
   Extraction Agent ──► structured patient data ──► saved in database
           │
           ├──► Trial Matcher   (ClinicalTrials.gov + Claude) ──► top 5 trials
-          ├──► Visit Prep Agent (Claude) ──► pre-visit briefing
-          └──► Evaluator        (vs. ground truth) ──► accuracy report
+          └──► Visit Prep Agent (Claude) ──► pre-visit briefing
 ```
 
 Each agent is a single Claude API call (model `claude-haiku-5-5`, chosen for cost: about 30x cheaper than Sonnet 4.6) with a carefully designed prompt. There is no vector database: Claude reasons over the trial eligibility text directly.

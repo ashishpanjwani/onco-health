@@ -1,8 +1,6 @@
-import asyncio
 import json
 import os
-import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -25,12 +23,10 @@ from agents.screening import cancer_key, fetch_trial, patient_row, screen_patien
 from agents.trial_matcher import match_trials
 from agents.trials_fetcher import DEFAULT_REGION, REGION_QUOTAS, fetch_trials_for_patient
 from agents.visit_prep_agent import generate_visit_prep
-from database import AsyncSessionLocal, engine, get_db
+from database import engine, get_db
 from ehr.importer import FHIRImportError, import_bundle
 from ehr.trim import trim_bundle
-from evaluation.evaluator import run_evaluation
-from evaluation.trial_benchmark import run_benchmark
-from models import Patient, ScreeningRun, TrialCriteria, BenchmarkRun
+from models import Patient, ScreeningRun, TrialCriteria
 
 app = FastAPI(title="OncoAgent API", version="1.0.0")
 
@@ -52,7 +48,7 @@ async def create_missing_tables():
     # Additive schema changes only: new tables and new nullable/defaulted columns. Existing data is untouched.
     try:
         async with engine.begin() as conn:
-            for table in (TrialCriteria.__table__, ScreeningRun.__table__, BenchmarkRun.__table__):
+            for table in (TrialCriteria.__table__, ScreeningRun.__table__):
                 await conn.run_sync(lambda c, t=table: t.create(c, checkfirst=True))
             for ddl in (
                 "ALTER TABLE patients ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'document'",
@@ -254,110 +250,6 @@ async def get_sample(name: str):
 @app.get("/api/trials")
 async def list_trials():
     return json.loads((DATA_DIR / "clinical_trials.json").read_text())
-
-
-# ── Evaluation ─────────────────────────────────────────────────────────────────
-
-# ── Trial-matching benchmark (TREC Clinical Trials) ───────────────────────────
-
-BENCHMARK_FILE = DATA_DIR / "benchmark" / "trec_ct_oncology.json"
-STALE_RUN = timedelta(minutes=30)   # a "running" row older than this was interrupted (e.g. a redeploy)
-_benchmark_tasks: set = set()       # keep references so background runs aren't garbage-collected
-
-
-def _benchmark_dataset() -> dict:
-    if not BENCHMARK_FILE.exists():
-        raise HTTPException(status_code=404, detail="Benchmark data not found. Run: python -m scripts.build_benchmark")
-    return json.loads(BENCHMARK_FILE.read_text())
-
-
-def _run_view(run: BenchmarkRun, full: bool) -> dict:
-    status = run.status
-    if status == "running" and datetime.now(timezone.utc) - run.created_at > STALE_RUN:
-        status = "failed"
-    out = {"id": str(run.id), "status": status, "progress": run.progress, "error": run.error or (
-        "Interrupted (the server restarted during the run)" if status != run.status else None),
-        "created_at": run.created_at.isoformat(),
-        "finished_at": run.finished_at.isoformat() if run.finished_at else None}
-    if run.results:
-        out["results"] = run.results if full else {"summary": run.results["summary"]}
-    return out
-
-
-@app.get("/api/benchmark")
-async def benchmark_info(db: AsyncSession = Depends(get_db)):
-    """The benchmark dataset (what it is, where it comes from) and the latest run."""
-    d = _benchmark_dataset()
-    labels = [c["label"] for t in d["topics"] for c in t["candidates"]]
-    latest = (await db.execute(select(BenchmarkRun).order_by(BenchmarkRun.created_at.desc()).limit(1))).scalar_one_or_none()
-    return {
-        "dataset": {
-            "name": d["name"], "description": d["description"], "note": d["note"], "sources": d["sources"],
-            "sampling": d["sampling"], "topics": len(d["topics"]), "pairs": len(labels),
-            "labels": {"eligible": labels.count(2), "excluded": labels.count(1), "not_relevant": labels.count(0)},
-        },
-        "latest": _run_view(latest, full=True) if latest else None,
-    }
-
-
-async def _execute_benchmark(run_id: uuid.UUID):
-    async def save(**fields):
-        async with AsyncSessionLocal() as s:
-            run = await s.get(BenchmarkRun, run_id)
-            for k, v in fields.items():
-                setattr(run, k, v)
-            await s.commit()
-
-    last = 0.0
-
-    async def progress(p: dict):
-        nonlocal last
-        if time.monotonic() - last > 2 or p["done"] == p["total"]:  # don't write to the DB on every pair
-            last = time.monotonic()
-            await save(progress=p)
-
-    try:
-        results = await run_benchmark(_benchmark_dataset(), progress)
-        await save(status="done", results=results, finished_at=datetime.now(timezone.utc))
-    except Exception as e:
-        await save(status="failed", error=str(e)[:500], finished_at=datetime.now(timezone.utc))
-
-
-@app.post("/api/benchmark/run")
-async def start_benchmark(db: AsyncSession = Depends(get_db)):
-    """Start a benchmark run in the background (~150 Haiku checks, about $0.50). Poll GET /api/benchmark/runs/{id}."""
-    _benchmark_dataset()
-    running = (await db.execute(
-        select(BenchmarkRun).where(BenchmarkRun.status == "running",
-                                   BenchmarkRun.created_at > datetime.now(timezone.utc) - STALE_RUN)
-    )).scalar_one_or_none()
-    if running:
-        raise HTTPException(status_code=409, detail="A benchmark run is already in progress")
-    run = BenchmarkRun(status="running", progress={"phase": "Starting", "done": 0, "total": 0})
-    db.add(run)
-    await db.commit()
-    await db.refresh(run)
-    task = asyncio.create_task(_execute_benchmark(run.id))
-    _benchmark_tasks.add(task)
-    task.add_done_callback(_benchmark_tasks.discard)
-    return _run_view(run, full=False)
-
-
-@app.get("/api/benchmark/runs/{run_id}")
-async def get_benchmark_run(run_id: str, db: AsyncSession = Depends(get_db)):
-    try:
-        run = await db.get(BenchmarkRun, uuid.UUID(run_id))
-    except ValueError:
-        run = None
-    if not run:
-        raise HTTPException(status_code=404, detail="Benchmark run not found")
-    return _run_view(run, full=True)
-
-
-@app.post("/api/evaluate/run")
-async def run_eval():
-    eval_cases = json.loads((DATA_DIR / "eval_cases.json").read_text())
-    return await run_evaluation(eval_cases)
 
 
 if __name__ == "__main__":

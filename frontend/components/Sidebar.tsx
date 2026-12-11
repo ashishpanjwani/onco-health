@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, FileSearch, BarChart3, Activity, ScanSearch, type LucideIcon } from "lucide-react";
+import { Users, FileSearch, Activity, ScanSearch, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; hint: string; icon: LucideIcon; match: (path: string) => boolean };
@@ -25,8 +25,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
     items: [
       { href: "/analyze", label: "Quick Analysis", hint: "Try any document, no saving", icon: FileSearch,
         match: (p) => p.startsWith("/analyze") },
-      { href: "/evaluation", label: "Evaluation", hint: "Accuracy, measured", icon: BarChart3,
-        match: (p) => p.startsWith("/evaluation") },
     ],
   },
 ];

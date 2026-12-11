@@ -58,19 +58,3 @@ class ScreeningRun(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
-
-
-class BenchmarkRun(Base):
-    """One run of the trial-matching benchmark (TREC Clinical Trials, expert judgments)."""
-
-    __tablename__ = "benchmark_runs"
-
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    status: Mapped[str] = mapped_column(Text, nullable=False, default="running")  # running | done | failed
-    progress: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
-    results: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
-    )
-    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

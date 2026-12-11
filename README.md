@@ -19,7 +19,6 @@ OncoAgent is a full-stack web app with four core modules:
 | **Document Analysis** | Paste any pathology report or clinical note → get structured extraction: diagnosis, TNM staging, biomarkers, treatment history, ECOG status — each with a confidence score |
 | **Trial Matching** | The extracted patient profile is matched against 20 clinical trials using AI semantic reasoning → returns top 5 matches with eligibility verdict and criteria breakdown |
 | **Visit Prep** | Generates a structured pre-visit oncologist summary: disease status, molecular profile, treatment history, key discussion points, and a pre-visit checklist |
-| **Evaluation Dashboard** | Runs the extraction agent against annotated ground-truth cases and reports field-level precision, recall, F1, and an LLM-as-judge score |
 
 ---
 
@@ -31,9 +30,9 @@ OncoAgent is a full-stack web app with four core modules:
 Clinical Document
       ↓
 Extraction Agent       →  Structured JSON (diagnosis, staging, biomarkers, treatments)
-      ↓                         ↓                        ↓
-  Evaluator            Trial Matcher Agent       Visit Prep Agent
-(F1 / accuracy)        (top 5 trial matches)    (oncologist summary)
+      ↓                         ↓
+Trial Matcher Agent       Visit Prep Agent
+(top 5 trial matches)    (oncologist summary)
 ```
 
 Every agent is a Claude API call with a carefully structured prompt. No vector database — Claude handles semantic trial matching directly from the patient profile.

@@ -45,7 +45,7 @@ def response_text(message) -> str:
 
 
 def create_text(*, system: str | None, prompt: str, max_tokens: int, effort: str | None = None) -> str:
-    """Synchronous call returning the reply text (extraction, visit prep, evaluator)."""
+    """Synchronous call returning the reply text (extraction, visit prep)."""
     kwargs: dict = {"system": system} if system else {}
     for _ in range(2):
         try:
