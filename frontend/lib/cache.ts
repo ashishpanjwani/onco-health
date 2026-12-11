@@ -106,6 +106,7 @@ export const keys = {
   screeningRuns: "screening:runs",
   preview: (trialId: string) => `screening:preview:${trialId}`,
   run: (trialId: string) => `screening:run:${trialId}`,
+  benchmark: "benchmark",
 };
 
 /** The set of patients changed (sync, add, delete): every list and screening preview depends on it. */

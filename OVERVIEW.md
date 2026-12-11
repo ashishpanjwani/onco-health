@@ -56,7 +56,16 @@ The **Visit Prep Agent** produces a one-page pre-visit summary for the oncologis
 - **Pre-visit checklist** (labs, imaging, referrals to order)
 
 ### 4. Measures its own accuracy
-The **Evaluation Dashboard** runs the Extraction Agent on 5 hand-annotated test cases and compares the output with the correct answers. It reports:
+**Trial matching** is measured against a public benchmark: **TREC Clinical Trials** (NIST, 2021–2022). It provides cancer patient descriptions written by clinicians, and trials that medical experts judged for each patient as eligible, excluded or not relevant. OncoAgent runs its full criterion-by-criterion check on 150 of those patient–trial pairs (15 patients) and reports:
+
+- **Ranking quality** (NDCG@5, and the share of eligible trials in the top 5), compared with keyword search and with random order
+- How many expert-eligible trials it kept, and how many ineligible ones it ruled out
+- A table of expert judgment against OncoAgent's verdict
+- How many evidence quotes were found word for word in the patient text, plus the run's cost and time
+
+Neither the patients nor the judgments were written or changed by us, so this answers "does it actually work?" on data we didn't touch.
+
+**Document extraction** runs the Extraction Agent on 5 hand-annotated test cases and compares the output with the correct answers. It reports:
 
 - Accuracy per field (cancer type, stage, ECOG and so on)
 - Biomarker accuracy

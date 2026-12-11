@@ -166,6 +166,9 @@ onco-health/
 | `GET` | `/api/samples/:name` | Return the text of a specific sample document. |
 | `GET` | `/api/trials` | Return static fallback trial data from `clinical_trials.json`. |
 | `POST` | `/api/evaluate/run` | Run evaluator against `eval_cases.json`, return scored report. |
+| `GET` | `/api/benchmark` | Trial-matching benchmark: dataset description (sources, sampling, label counts) and the latest run. |
+| `POST` | `/api/benchmark/run` | Start a benchmark run in the background (409 if one is running). |
+| `GET` | `/api/benchmark/runs/:id` | A run's status, progress and results. |
 
 #### Shared helper: `_get_trials(extraction)`
 
@@ -368,6 +371,25 @@ To rebuild: generate Synthea output (`out_lung`, `out_breast`, `out_colon` folde
 
 ---
 
+### Trial-matching benchmark — `evaluation/trial_benchmark.py`, `scripts/build_benchmark.py`
+
+**Data** (`data/benchmark/trec_ct_oncology.json`, built by `python -m scripts.build_benchmark`, no AI calls): the oncology topics of **TREC Clinical Trials 2021 + 2022** (15 cancer patient descriptions written by clinicians) and the official expert judgments (2 = eligible, 1 = excluded, 0 = not relevant), downloaded from trec-cds.org and trec.nist.gov. Per patient, a fixed seeded sample of 4 eligible, 3 excluded and 3 not relevant trials: 150 pairs. Trial text is fetched from ClinicalTrials.gov in batches (`filter.ids`), so it is the current record, which may have been edited since the judgments.
+
+**Run** (`run_benchmark`): the live pipeline's criteria splitter (`get_criteria`, cached) and per-criterion judge (`judge` + `build_match`), with the patient description as the record. Pairs run with concurrency 8 and report progress.
+
+**Metrics:**
+- Ranking per patient over its sampled trials: **NDCG@5** (graded gains 2/1/0) and **P@5** (share of the top 5 judged eligible; at most 0.8 with 4 eligible per patient). OncoAgent's order is verdict then score. Compared with a **BM25 keyword baseline** over title, conditions, intervention and eligibility text, and with the expected value of a **random order**.
+- Verdicts: expert-eligible trials kept (not Likely Ineligible), excluded / not relevant trials ruled out (Likely Ineligible), and the full 3×3 expert-vs-verdict table.
+- Evidence verified rate, cost in dollars (Haiku 5.5 list price), time.
+
+Keyword search alone scores *below* random on this set (NDCG@5 0.49 vs 0.55): every sampled trial was judged because it looks relevant, and excluded trials share the disease words. Separating them needs criterion-level reasoning.
+
+**Running in the background:** `POST /api/benchmark/run` creates a `benchmark_runs` row and starts an asyncio task; progress is written at most every 2 seconds. The page polls every 3 seconds. A `running` row older than 30 minutes is reported as interrupted (e.g. a redeploy mid-run).
+
+**Tests:** `tests/test_trial_benchmark.py` (metrics, BM25, and a full run with a stubbed judge).
+
+---
+
 ### Evaluation System
 
 **Purpose:** Measure and track the accuracy of the extraction agent against annotated ground-truth cases.
@@ -448,8 +470,10 @@ Each links to the other: every trial card has "Screen all patients for this tria
 - **Save as patient** sends the document *and* the extraction already done to `POST /api/patients`, so saving doesn't pay for a second extraction.
 - The former standalone pages redirect here: `/trials` → `/analyze?view=trials`, `/visit-prep` → `/analyze?view=visit-prep`.
 
-**`/evaluation` — Evaluation (`app/evaluation/page.tsx`)**
-Click "Run Evaluation" → `POST /api/evaluate/run` → aggregate metrics (F1, precision, recall, biomarker accuracy), per-field accuracy chart and a per-case table with expected vs. predicted fields.
+**`/evaluation` — Evaluation (`app/evaluation/`)**
+Two tabs:
+- **Trial matching** (`TrialBenchmark.tsx`): what the benchmark is and where it comes from, Run / Run again with live progress, then NDCG@5 and P@5 bars (OncoAgent vs keyword vs random), kept / ruled-out / evidence / cost stats, the expert-vs-verdict table, and each patient with their trials in OncoAgent's order next to the expert label.
+- **Document extraction** (`ExtractionEvaluation.tsx`): `POST /api/evaluate/run` → F1, precision, recall, biomarker accuracy, per-field chart, per-case table.
 
 **Shared components:** `PageHeader`, `SourceBadge`, `ExtractionView` (the extracted-data tabs), `VisitPrepView` (briefing with copy button), `TrialMatchCard` and its parts.
 

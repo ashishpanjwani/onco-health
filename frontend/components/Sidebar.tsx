@@ -25,7 +25,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     items: [
       { href: "/analyze", label: "Quick Analysis", hint: "Try any document, no saving", icon: FileSearch,
         match: (p) => p.startsWith("/analyze") },
-      { href: "/evaluation", label: "Evaluation", hint: "Extraction accuracy", icon: BarChart3,
+      { href: "/evaluation", label: "Evaluation", hint: "Accuracy, measured", icon: BarChart3,
         match: (p) => p.startsWith("/evaluation") },
     ],
   },

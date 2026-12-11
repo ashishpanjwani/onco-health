@@ -71,6 +71,8 @@ export const api = {
   getSamples: () => get<Sample[]>("/api/samples"),
   getSample: (name: string) => get<{ text: string }>(`/api/samples/${name}`),
   runEvaluation: () => post<EvaluationReport>("/api/evaluate/run", {}),
+  benchmarkInfo: () => get<BenchmarkInfo>("/api/benchmark"),
+  startBenchmark: () => post<BenchmarkRun>("/api/benchmark/run", {}),
 
   // EHR import
   syncEhr: () => post<{ records: number; created: number; already_present: number; errors: string[] }>("/api/ehr/sync", {}),
@@ -342,4 +344,72 @@ export interface ScreeningRun {
   };
   created_at: string;
   results?: ScreeningResult[];
+}
+
+// ── Trial-matching benchmark (TREC Clinical Trials) ─────────────────────────────
+
+export type BenchmarkSystem = "oncoagent" | "keyword" | "random";
+export type ExpertLabel = "eligible" | "excluded" | "not_relevant";
+
+export interface BenchmarkPair {
+  topic_id: string;
+  trial_id: string;
+  label: 0 | 1 | 2;
+  title: string;
+  verdict?: TrialMatch["eligibility_verdict"];
+  score?: number;
+  counts?: Record<CriterionStatus, number>;
+  rationale?: string;
+  error?: string;
+}
+
+export interface BenchmarkResults {
+  summary: {
+    topics: number;
+    pairs: number;
+    checked: number;
+    failed: number;
+    ndcg_at_5: Record<BenchmarkSystem, number | null>;
+    precision_at_5: Record<BenchmarkSystem, number | null>;
+    eligible_kept: number | null;
+    ineligible_ruled_out: number | null;
+    evidence_verified_rate: number | null;
+    seconds: number;
+    cost_usd: number;
+    model: string;
+    errors: string[];
+  };
+  confusion?: Record<ExpertLabel, Record<TrialMatch["eligibility_verdict"], number>>;
+  per_topic?: {
+    topic_id: string;
+    text: string;
+    pairs: number;
+    ndcg: Record<BenchmarkSystem, number>;
+    precision: Record<BenchmarkSystem, number>;
+  }[];
+  pairs?: BenchmarkPair[];
+}
+
+export interface BenchmarkRun {
+  id: string;
+  status: "running" | "done" | "failed";
+  progress: { phase?: string; done?: number; total?: number };
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+  results?: BenchmarkResults;
+}
+
+export interface BenchmarkInfo {
+  dataset: {
+    name: string;
+    description: string;
+    note: string;
+    sources: Record<string, { topics: string; judgments: string }>;
+    sampling: { per_topic: Record<ExpertLabel, number>; seed: number };
+    topics: number;
+    pairs: number;
+    labels: Record<ExpertLabel, number>;
+  };
+  latest: BenchmarkRun | null;
 }
