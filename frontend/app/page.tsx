@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, PatientSummary, Sample } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Loader2, Plus, Trash2, FileSearch, ChevronRight, Database, Upload, ScanSearch } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { SourceBadge } from "@/components/SourceBadge";
+import { keys, load, patientsChanged, setCached, useCached } from "@/lib/cache";
 
 function StatusBadge({ active, label }: { active: boolean; label: string }) {
   return (
@@ -24,11 +25,11 @@ function StatusBadge({ active, label }: { active: boolean; label: string }) {
 
 export default function PatientsPage() {
   const router = useRouter();
-  const [patients, setPatients] = useState<PatientSummary[]>([]);
-  const [loadingPatients, setLoadingPatients] = useState(true);
+  const { data: patients = [], loading: loadingPatients, error: patientsError } =
+    useCached<PatientSummary[]>(keys.patients, api.listPatients);
+  const { data: samples = [] } = useCached<Sample[]>(keys.samples, api.getSamples, 60 * 60_000);
   const [showNew, setShowNew] = useState(false);
   const [docText, setDocText] = useState("");
-  const [samples, setSamples] = useState<Sample[]>([]);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -37,16 +38,10 @@ export default function PatientsPage() {
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
-  const refreshPatients = () =>
-    api.listPatients()
-      .then(setPatients)
-      .catch(() => {})
-      .finally(() => setLoadingPatients(false));
-
-  useEffect(() => {
-    refreshPatients();
-    api.getSamples().then(setSamples).catch(() => {});
-  }, []);
+  const refreshPatients = async () => {
+    patientsChanged();
+    await load(keys.patients, api.listPatients).catch(() => {});
+  };
 
   const syncEhr = async () => {
     setSyncing(true);
@@ -72,6 +67,7 @@ export default function PatientsPage() {
     try {
       const bundle = JSON.parse(await file.text());
       const result = await api.importFhir(bundle);
+      patientsChanged();
       router.push(`/patients/${result.id}`);
     } catch (e: unknown) {
       setCreateError(
@@ -106,6 +102,7 @@ export default function PatientsPage() {
         setCreateError(msg);
         return;
       }
+      patientsChanged();
       router.push(`/patients/${result.id}`);
     } catch (e: unknown) {
       setCreateError(e instanceof Error ? e.message : "Failed to create patient.");
@@ -119,7 +116,8 @@ export default function PatientsPage() {
     setDeletingId(id);
     try {
       await api.deletePatient(id);
-      setPatients((prev) => prev.filter((p) => p.id !== id));
+      setCached<PatientSummary[]>(keys.patients, (prev = []) => prev.filter((p) => p.id !== id));
+      patientsChanged();
     } catch {
       // ignore
     } finally {
@@ -253,6 +251,11 @@ export default function PatientsPage() {
       {loadingPatients ? (
         <div className="flex items-center justify-center py-16 text-slate-400">
           <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      ) : patientsError ? (
+        <div className="text-center py-16">
+          <p className="text-sm text-red-600">Couldn&apos;t load patients: {patientsError}</p>
+          <button onClick={refreshPatients} className="mt-2 text-sm text-blue-600 hover:underline">Try again</button>
         </div>
       ) : patients.length === 0 && !showNew ? (
         <div className="text-center py-20 text-slate-400">

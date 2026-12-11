@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, FileSearch, FlaskConical, ClipboardList, Save, Info } from "lucide-react";
 import { api, ExtractionResult, MatchPipelineStats, Region, Sample, TrialMatch } from "@/lib/api";
@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ExtractionView } from "@/components/ExtractionView";
 import { VisitPrepView } from "@/components/VisitPrepView";
 import { PipelineSummary, RegionPicker, TrialMatchCard } from "@/components/TrialMatchCard";
+import { keys, patientsChanged, useCached } from "@/lib/cache";
 
 export type QuickView = "data" | "trials" | "visit-prep";
 
@@ -23,7 +24,7 @@ const errorText = (e: unknown, fallback: string) =>
 export function QuickAnalysis({ initialView }: { initialView: QuickView }) {
   const router = useRouter();
   const [document, setDocument] = useState("");
-  const [samples, setSamples] = useState<Sample[]>([]);
+  const { data: samples = [] } = useCached<Sample[]>(keys.samples, api.getSamples, 60 * 60_000);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
   const [view, setView] = useState<QuickView>(initialView);
 
@@ -43,10 +44,6 @@ export function QuickAnalysis({ initialView }: { initialView: QuickView }) {
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-
-  useEffect(() => {
-    api.getSamples().then(setSamples).catch(() => {});
-  }, []);
 
   // A new document invalidates every result derived from the old one.
   const resetResults = () => {
@@ -118,6 +115,7 @@ export function QuickAnalysis({ initialView }: { initialView: QuickView }) {
     try {
       const result = await api.createPatient(document, extraction);
       if (result.error) throw new Error(result.message || result.error);
+      patientsChanged();
       router.push(`/patients/${result.id}`);
     } catch (e: unknown) {
       setSaveError(errorText(e, "Saving failed."));

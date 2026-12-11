@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { api, PatientRecord, Region } from "@/lib/api";
+import { api, PatientRecord, PatientSummary, Region } from "@/lib/api";
+import { invalidate, keys, patientsChanged, setCached, useCached } from "@/lib/cache";
 import { PipelineSummary, RegionPicker, TrialMatchCard } from "@/components/TrialMatchCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -32,9 +33,9 @@ function Field({ label, value }: { label: string; value?: string | number | null
 export default function PatientPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [patient, setPatient] = useState<PatientRecord | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: patient, loading, error } = useCached<PatientRecord>(keys.patient(id), () => api.getPatient(id));
+  const setPatient = (update: (prev: PatientRecord | undefined) => PatientRecord | undefined) =>
+    setCached<PatientRecord | undefined>(keys.patient(id), update);
   const [runningTrials, setRunningTrials] = useState(false);
   const [runningPrep, setRunningPrep] = useState(false);
   const [trialsError, setTrialsError] = useState<string | null>(null);
@@ -42,12 +43,6 @@ export default function PatientPage() {
   const [deleting, setDeleting] = useState(false);
   const [region, setRegion] = useState<Region>("us_india");
 
-  useEffect(() => {
-    api.getPatient(id)
-      .then(setPatient)
-      .catch(() => setError("Patient not found."))
-      .finally(() => setLoading(false));
-  }, [id]);
 
   const runTrials = async () => {
     setRunningTrials(true);
@@ -55,6 +50,7 @@ export default function PatientPage() {
     try {
       const result = await api.runTrialsForPatient(id, region);
       setPatient((prev) => prev ? { ...prev, trial_matches: result, has_trial_matches: true } : prev);
+      invalidate(keys.patients); // list badges
     } catch (e: unknown) {
       setTrialsError(e instanceof Error ? e.message : "Trial matching failed.");
     } finally {
@@ -68,6 +64,7 @@ export default function PatientPage() {
     try {
       const result = await api.runVisitPrepForPatient(id);
       setPatient((prev) => prev ? { ...prev, visit_prep: result.summary, has_visit_prep: true } : prev);
+      invalidate(keys.patients);
     } catch (e: unknown) {
       setPrepError(e instanceof Error ? e.message : "Visit prep generation failed.");
     } finally {
@@ -79,6 +76,8 @@ export default function PatientPage() {
     setDeleting(true);
     try {
       await api.deletePatient(id);
+      setCached<PatientSummary[]>(keys.patients, (prev = []) => prev.filter((p) => p.id !== id));
+      patientsChanged();
       router.push("/");
     } catch {
       setDeleting(false);
@@ -96,7 +95,7 @@ export default function PatientPage() {
   if (error || !patient) {
     return (
       <div className="p-6">
-        <p className="text-red-600 text-sm">{error ?? "Patient not found."}</p>
+        <p className="text-red-600 text-sm">{error?.includes("404") || error?.toLowerCase().includes("not found") ? "Patient not found." : `Couldn't load this patient: ${error ?? "unknown error"}`}</p>
         <button onClick={() => router.push("/")} className="mt-3 text-sm text-blue-600 hover:underline">
           ← Back to Patients
         </button>

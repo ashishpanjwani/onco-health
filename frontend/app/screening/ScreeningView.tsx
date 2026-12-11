@@ -11,8 +11,14 @@ import {
 } from "@/components/TrialMatchCard";
 import { PageHeader } from "@/components/PageHeader";
 import { SourceBadge } from "@/components/SourceBadge";
+import { invalidate, isCached, keys, load, setCached, useCached } from "@/lib/cache";
 
 const CANCER_LABELS = { lung: "Lung", breast: "Breast", colorectal: "Colorectal" } as const;
+const REGIONS: Region[] = ["us_india", "us", "india"];
+
+// Remembered across navigation (module memory), so leaving and coming back restores the same view.
+let lastRegion: Region = "us_india";
+let lastTrial: string | null = null;
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof Error ? e.message.replace(/^API error \d+: /, "") : fallback;
@@ -142,69 +148,62 @@ function NotRelevant({ items }: { items: { display_name: string | null; label: s
 
 /** Trial Screening: one trial against every patient on record (the trial coordinator's direction). */
 export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
-  const [region, setRegion] = useState<Region>("us_india");
-  const [groups, setGroups] = useState<SuggestedTrialGroup[] | null>(null);
-  const [loadingTrials, setLoadingTrials] = useState(true);
-  const [pastRuns, setPastRuns] = useState<ScreeningRun[]>([]);
+  const [region, setRegionState] = useState<Region>(lastRegion);
+  const setRegion = (r: Region) => { lastRegion = r; setRegionState(r); };
   const [lookup, setLookup] = useState("");
-
-  const [selected, setSelected] = useState<string | null>(null);
-  const [preview, setPreview] = useState<TrialPreview | null>(null);
-  const [run, setRun] = useState<ScreeningRun | null>(null);
-  const [loadingTrial, setLoadingTrial] = useState(false);
+  const [selected, setSelected] = useState<string | null>(initialTrial ?? lastTrial);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
+  const suggested = useCached<SuggestedTrialGroup[]>(keys.suggested(region), () => api.suggestedTrials(region), 10 * 60_000);
+  const groups = suggested.data;
+  const loadingTrials = suggested.loading;
+  const { data: pastRuns = [] } = useCached<ScreeningRun[]>(keys.screeningRuns, api.listScreeningRuns);
+
+  // Once one region's list is in, fetch the other two in the background so switching is instant.
   useEffect(() => {
-    setLoadingTrials(true);
-    api.suggestedTrials(region).then(setGroups).catch(() => setGroups([])).finally(() => setLoadingTrials(false));
-  }, [region]);
+    if (!groups) return;
+    for (const r of REGIONS) {
+      if (r !== region && !isCached(keys.suggested(r))) load(keys.suggested(r), () => api.suggestedTrials(r)).catch(() => {});
+    }
+  }, [groups, region]);
 
+  // The chosen trial: its details and who it applies to (free), plus its last screening run if any.
+  const previewQ = useCached<TrialPreview>(selected ? keys.preview(selected) : null, () => api.previewTrial(selected!));
+  const runQ = useCached<ScreeningRun | null>(
+    selected ? keys.run(selected) : null,
+    () => api.getScreeningRun(selected!).catch(() => null), // no saved run yet
+  );
+  const preview = previewQ.data;
+  const run = runQ.data ?? null;
+  const loadingTrial = previewQ.loading || runQ.loading;
+  const error = actionError ?? previewQ.error ?? null;
+
+  // Keep the URL in step, so Back from a patient record (or a reload) returns to this trial.
   useEffect(() => {
-    api.listScreeningRuns().then(setPastRuns).catch(() => {});
-  }, []);
+    lastTrial = selected;
+    if (selected) window.history.replaceState(null, "", `/screening?trial=${selected}`);
+  }, [selected]);
 
-  // Selecting a trial shows its details and who it applies to (free). Screening is a separate, explicit step.
-  const selectTrial = async (raw: string) => {
+  const selectTrial = (raw: string) => {
     const id = raw.trim().toUpperCase();
     if (!/^NCT\d{8}$/.test(id)) {
-      setError("Enter a ClinicalTrials.gov ID: NCT followed by 8 digits, e.g. NCT04035486.");
+      setActionError("Enter a ClinicalTrials.gov ID: NCT followed by 8 digits, e.g. NCT04035486.");
       return;
     }
+    setActionError(null);
     setSelected(id);
-    setError(null);
-    setPreview(null);
-    setRun(null);
-    setLoadingTrial(true);
-    window.history.replaceState(null, "", `/screening?trial=${id}`); // so Back from a patient record returns here
-    try {
-      const [p, saved] = await Promise.all([
-        api.previewTrial(id),
-        api.getScreeningRun(id).catch(() => null),
-      ]);
-      setPreview(p);
-      setRun(saved);
-    } catch (e: unknown) {
-      setError(errorText(e, "Could not load this trial."));
-    } finally {
-      setLoadingTrial(false);
-    }
   };
-
-  // Arriving with ?trial= (e.g. "Screen all patients for this trial" from a patient's Matching Trials).
-  useEffect(() => {
-    if (initialTrial) selectTrial(initialTrial);
-  }, [initialTrial]);
 
   const screen = async () => {
     if (!selected) return;
     setRunning(true);
-    setError(null);
+    setActionError(null);
     try {
-      setRun(await api.runScreening(selected));
-      api.listScreeningRuns().then(setPastRuns).catch(() => {});
+      setCached(keys.run(selected), await api.runScreening(selected));
+      invalidate(keys.screeningRuns);
     } catch (e: unknown) {
-      setError(errorText(e, "Screening failed."));
+      setActionError(errorText(e, "Screening failed."));
     } finally {
       setRunning(false);
     }
