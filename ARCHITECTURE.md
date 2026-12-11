@@ -135,6 +135,22 @@ onco-health/
 | `POST` | `/api/match-trials` | `{extraction, document?, region?}` → trial matches. No DB write (except the criteria cache). |
 | `POST` | `/api/visit-prep` | Extraction JSON → visit prep markdown. No DB write. |
 
+#### EHR import endpoints
+
+| Method | Path | What it does |
+|--------|------|--------------|
+| `POST` | `/api/ehr/sync` | Import every FHIR bundle in `data/ehr_cohort/` as a patient. Upserts on `external_id` (`fhir:<Patient.id>`), so running it again updates rather than duplicates; clears saved trial matches when a chart changes. No Claude call. |
+| `POST` | `/api/patients/import-fhir` | Body: one FHIR R4 Bundle (JSON). Trims it if large, maps it to a patient, saves it. No Claude call. |
+
+#### Trial screening endpoints (coordinator view: one trial → all patients)
+
+| Method | Path | What it does |
+|--------|------|--------------|
+| `GET` | `/api/screening/suggested-trials?region=` | Recruiting trials for the cancer types present in the patient list, grouped by cancer type (cached 1h). |
+| `POST` | `/api/screening/run` | Body `{trial_id}` (NCT number). Fetches the trial, splits its criteria (cached), skips patients with a different cancer type or failing age/sex, checks every remaining patient criterion by criterion, ranks them and saves a `ScreeningRun`. |
+| `GET` | `/api/screening/runs` | Latest run per trial. |
+| `GET` | `/api/screening/runs/:trial_id` | Latest full run for a trial. |
+
 #### Supporting endpoints
 
 | Method | Path | What it does |
@@ -243,6 +259,16 @@ fetched trials
 
 ---
 
+#### Trial Screening — `agents/screening.py`
+
+The reverse direction of the Trial Matcher: one trial against every patient, the way a trial-site coordinator works.
+
+1. **Fetch the trial** from ClinicalTrials.gov by NCT number.
+2. **Split its criteria** with the same parser and `trial_criteria` cache as the matcher.
+3. **Skip without an AI call** patients whose cancer type the trial doesn't cover (`trial_fits_cancer`, keyword patterns per cancer type; pan-tumor trials fit everyone) or who fail the structured age/sex limits. Each skipped patient gets a `skip_reason`.
+4. **Check each remaining patient** with the matcher's `judge` + `build_match` (Sonnet, concurrency 8), so verdicts, scores, evidence quotes and to-confirm lists mean exactly the same as in per-patient matching.
+5. **Rank** by verdict, then score, and save the run with its stats (checked, skipped, verdict counts, evidence verification rate, seconds, tokens).
+
 #### 4. Visit Prep Agent — `agents/visit_prep_agent.py`
 
 **Purpose:** Generate a pre-visit consultation brief for the attending oncologist.
@@ -301,9 +327,37 @@ CREATE TABLE patients (
 );
 ```
 
+Columns added later (created on startup with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, so existing rows are untouched):
+
+```sql
+  source        TEXT NOT NULL DEFAULT 'document',  -- 'document' (pasted) | 'ehr' (FHIR import)
+  external_id   TEXT UNIQUE,                       -- 'fhir:<Patient.id>' for imported patients
+  display_name  TEXT                               -- patient name from the EHR record
+```
+
+**Other tables** (created on startup if missing): `trial_criteria` (each trial's parsed criteria, keyed by NCT id plus a hash of the eligibility text) and `screening_runs` (trial, ranked results and stats for each coordinator screening run).
+
 `extraction`, `trial_matches` are stored as `JSONB` — PostgreSQL's binary JSON type, which supports indexing and querying within the JSON structure if needed in future.
 
 **ORM model (`models.py`):** SQLAlchemy 2.0 declarative style with `Mapped` type annotations. `updated_at` uses an `onupdate` lambda to auto-set on every PATCH.
+
+---
+
+### Synthetic EHR cohort — `backend/ehr/`, `backend/scripts/build_cohort.py`
+
+Real trial screening starts from the hospital's records, not a pasted report. The demo stands in for that with **25 synthetic patients** (9 lung, 8 breast, 8 colorectal) stored as FHIR R4 bundles in `backend/data/ehr_cohort/`.
+
+**Where they come from.** [Synthea](https://github.com/synthetichealth/synthea) generates realistic US patients: demographics, comorbidities, cancer diagnoses with dates, chemotherapy and surgery, and lab panels. `build_cohort.py` then:
+
+1. Picks living patients diagnosed since 2023 with a single primary cancer.
+2. **Trims** each bundle (`ehr/trim.py`) from 3–30 MB to the clinically relevant part: the patient, active conditions, oncology observations, the latest value of each lab and vital sign, cancer procedures and medications.
+3. **Fills oncology gaps Synthea doesn't model**, drawn at realistic prevalence: histology, biomarkers (EGFR/ALK/ROS1/KRAS/BRAF/PD-L1 for lung; MSI/KRAS/NRAS/BRAF/HER2 for colorectal; Ki-67/BRCA/PIK3CA/PD-L1 for breast), ECOG, colorectal stage. A few actionable profiles are forced so a small cohort still contains them (EGFR, ALK and KRAS G12C lung; MSI-High and BRAF V600E colorectal; BRCA1 breast). Synthea stages every living lung patient at stage I, so driver-positive patients and ~40% of the rest get a dated **distant recurrence** (restaging to stage IV); the original diagnosis stays in the history.
+4. **Writes the narrative**: consistent TNM, any missing standard labs, a pathology report and an oncology progress note. `--writer template` (the committed cohort) uses deterministic clinical templates; `--writer claude` asks Claude for varied prose instead.
+5. Tags every added resource `synthetic-enrichment`.
+
+**Importing** (`ehr/importer.py`) is deterministic, with no AI call: FHIR resources map straight to the extraction schema, and a readable chart (problem list, oncology findings, treatment history, medications, labs, notes) becomes the patient's `document`. Trial matching quotes its evidence from that chart.
+
+To rebuild: generate Synthea output (`out_lung`, `out_breast`, `out_colon` folders), then `python -m scripts.build_cohort --synthea-dir <dir> --writer template`.
 
 ---
 
@@ -371,6 +425,11 @@ Each case contains a `document` (clinical note text) and a `ground_truth` dict w
   - **Visit Prep tab**: renders markdown via `react-markdown` + `remark-gfm` if `visit_prep` exists; otherwise shows "Generate Visit Prep" button.
 - Both tabs call their respective PATCH endpoints and update local state in place — no page reload.
 - Green dot indicator on tab label when that workflow has results.
+
+**`/screening` — Trial Screening (`app/screening/page.tsx`)**
+The coordinator view. Pick a suggested trial (grouped by the cancer types in the patient list, filterable by US/India sites) or enter an NCT number → `POST /api/screening/run` → ranked candidates with verdict, criteria counts, rationale, to-confirm checklist and expandable criterion-by-criterion evidence. Patients skipped without an AI call are listed with their reason. Past runs reopen without re-running.
+
+The patient list (`/`) also has **Sync from EHR** (`POST /api/ehr/sync`) and **Upload FHIR record**, and each patient shows its source (EHR / Pasted). The patient page has a **Source Record** tab showing the exact text evidence quotes come from.
 
 **`/analyze` — Document Analysis (`app/analyze/page.tsx`)**
 Stateless. Paste document → call `POST /api/analyze` → display structured extraction with per-field confidence scores, biomarker table, treatment history timeline.

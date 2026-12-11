@@ -15,6 +15,10 @@ class Patient(Base):
     extraction: Mapped[dict] = mapped_column(JSONB, nullable=False)
     trial_matches: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     visit_prep: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Where the record came from: "document" (pasted text), "fhir" (EHR import) or "pdf" (upload)
+    source: Mapped[str] = mapped_column(Text, nullable=False, default="document", server_default="document")
+    external_id: Mapped[str | None] = mapped_column(Text, nullable=True, unique=True)
+    display_name: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
@@ -37,5 +41,20 @@ class TrialCriteria(Base):
     text_hash: Mapped[str] = mapped_column(Text, nullable=False)
     criteria: Mapped[list] = mapped_column(JSONB, nullable=False)
     parsed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+
+
+class ScreeningRun(Base):
+    """One coordinator screening run: every patient checked against one trial."""
+
+    __tablename__ = "screening_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    trial_id: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    trial: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    results: Mapped[list] = mapped_column(JSONB, nullable=False)
+    stats: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

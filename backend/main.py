@@ -8,19 +8,25 @@ from dotenv import load_dotenv
 # Must run before any agent imports so the API key is in env when clients are created
 load_dotenv()
 
-from fastapi import FastAPI, HTTPException, Depends
+import time
+
+from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from sqlalchemy import select, delete as sa_delete
+from sqlalchemy import select, text, delete as sa_delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agents.extraction_agent import extract_oncology_data
+from agents.llm import LLMError
+from agents.screening import cancer_key, fetch_trial, screen_patients
 from agents.trial_matcher import match_trials
 from agents.trials_fetcher import DEFAULT_REGION, REGION_QUOTAS, fetch_trials_for_patient
 from agents.visit_prep_agent import generate_visit_prep
 from database import engine, get_db
+from ehr.importer import FHIRImportError, import_bundle
+from ehr.trim import trim_bundle
 from evaluation.evaluator import run_evaluation
-from models import Patient, TrialCriteria
+from models import Patient, ScreeningRun, TrialCriteria
 
 app = FastAPI(title="OncoAgent API", version="1.0.0")
 
@@ -39,12 +45,19 @@ DATA_DIR = Path(__file__).parent / "data"
 
 @app.on_event("startup")
 async def create_missing_tables():
-    # Creates the trial criteria cache table if it doesn't exist; existing tables are untouched.
+    # Additive schema changes only: new tables and new nullable/defaulted columns. Existing data is untouched.
     try:
         async with engine.begin() as conn:
-            await conn.run_sync(lambda c: TrialCriteria.__table__.create(c, checkfirst=True))
+            for table in (TrialCriteria.__table__, ScreeningRun.__table__):
+                await conn.run_sync(lambda c, t=table: t.create(c, checkfirst=True))
+            for ddl in (
+                "ALTER TABLE patients ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'document'",
+                "ALTER TABLE patients ADD COLUMN IF NOT EXISTS external_id TEXT UNIQUE",
+                "ALTER TABLE patients ADD COLUMN IF NOT EXISTS display_name TEXT",
+            ):
+                await conn.execute(text(ddl))
     except Exception as e:
-        print(f"Warning: could not create trial_criteria table: {e}")
+        print(f"Warning: schema update failed: {e}")
 
 
 class DocumentRequest(BaseModel):
@@ -119,6 +132,8 @@ async def list_patients(db: AsyncSession = Depends(get_db)):
         {
             "id": str(p.id),
             "label": p.label,
+            "display_name": p.display_name,
+            "source": p.source,
             "created_at": p.created_at.isoformat(),
             "has_trial_matches": p.trial_matches is not None,
             "has_visit_prep": p.visit_prep is not None,
@@ -157,6 +172,9 @@ async def get_patient(patient_id: str, db: AsyncSession = Depends(get_db)):
     return {
         "id": str(patient.id),
         "label": patient.label,
+        "display_name": patient.display_name,
+        "source": patient.source,
+        "document": patient.document,
         "extraction": patient.extraction,
         "trial_matches": patient.trial_matches,
         "visit_prep": patient.visit_prep,
@@ -238,3 +256,169 @@ async def run_eval():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+
+# ── EHR import (FHIR) ──────────────────────────────────────────────────────────
+
+COHORT_DIR = DATA_DIR / "ehr_cohort"
+
+
+async def _upsert_imported(db: AsyncSession, imported: dict) -> tuple[Patient, bool]:
+    """Create or update a patient from an imported FHIR record, keyed by its FHIR patient id."""
+    existing = (await db.execute(select(Patient).where(Patient.external_id == imported["external_id"]))).scalar_one_or_none()
+    if existing:
+        changed = existing.document != imported["chart"]
+        if changed:
+            existing.document = imported["chart"]
+            existing.extraction = imported["extraction"]
+            existing.label = imported["label"]
+            existing.trial_matches = None  # results were based on the old record
+            existing.updated_at = datetime.now(timezone.utc)
+        existing.display_name = imported["name"]
+        return existing, False
+    patient = Patient(
+        label=imported["label"], document=imported["chart"], extraction=imported["extraction"],
+        source="fhir", external_id=imported["external_id"], display_name=imported["name"],
+    )
+    db.add(patient)
+    return patient, True
+
+
+@app.post("/api/ehr/sync")
+async def sync_ehr(db: AsyncSession = Depends(get_db)):
+    """Simulates the nightly sync from a hospital EHR: imports the synthetic FHIR cohort."""
+    files = sorted(COHORT_DIR.glob("*.json"))
+    if not files:
+        raise HTTPException(status_code=404, detail="No EHR cohort found on the server")
+    created = updated = 0
+    errors = []
+    for f in files:
+        try:
+            imported = import_bundle(json.loads(f.read_text()))
+        except (FHIRImportError, json.JSONDecodeError) as e:
+            errors.append(f"{f.name}: {e}")
+            continue
+        _, is_new = await _upsert_imported(db, imported)
+        created += is_new
+        updated += not is_new
+    await db.commit()
+    return {"records": len(files), "created": created, "already_present": updated, "errors": errors}
+
+
+@app.post("/api/patients/import-fhir")
+async def import_fhir(request: Request, db: AsyncSession = Depends(get_db)):
+    try:
+        bundle = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Body must be a FHIR Bundle in JSON")
+    try:
+        if len(bundle.get("entry", [])) > 1500:  # raw Synthea export: keep the clinically relevant part
+            bundle = trim_bundle(bundle)
+        imported = import_bundle(bundle)
+    except (FHIRImportError, StopIteration, AttributeError) as e:
+        raise HTTPException(status_code=422, detail=f"Could not import this FHIR record: {e}")
+    patient, _ = await _upsert_imported(db, imported)
+    await db.commit()
+    await db.refresh(patient)
+    return {"id": str(patient.id), "label": patient.label, "extraction": patient.extraction}
+
+
+# ── Coordinator screening ──────────────────────────────────────────────────────
+
+_suggest_cache: dict[str, tuple[float, list]] = {}
+
+
+@app.get("/api/screening/suggested-trials")
+async def suggested_trials(region: str = DEFAULT_REGION, db: AsyncSession = Depends(get_db)):
+    """Recruiting trials for the cancer types present in the patient list."""
+    region = _check_region(region)
+    rows = (await db.execute(select(Patient.extraction))).scalars().all()
+    patient_counts: dict[str, int] = {}
+    names: dict[str, str] = {}
+    for ex in rows:
+        ct = (ex or {}).get("diagnosis", {}).get("primary_cancer_type", "")
+        key = cancer_key(ct)
+        if key:
+            patient_counts[key] = patient_counts.get(key, 0) + 1
+            names.setdefault(key, ct)
+
+    cache_key = f"{region}:{','.join(sorted(patient_counts))}"
+    cached = _suggest_cache.get(cache_key)
+    if cached and time.monotonic() - cached[0] < 3600:
+        groups = cached[1]
+    else:
+        groups = []
+        for key, ct in names.items():
+            try:
+                trials = await fetch_trials_for_patient({"diagnosis": {"primary_cancer_type": ct}}, region=region)
+            except Exception:
+                trials = []
+            groups.append({"cancer": key, "trials": [
+                {k: t.get(k) for k in ("trial_id", "title", "phase", "status", "us_sites", "india_sites", "total_sites")}
+                for t in trials[:15]
+            ]})
+        _suggest_cache[cache_key] = (time.monotonic(), groups)
+    return [g | {"patients": patient_counts.get(g["cancer"], 0)} for g in groups]
+
+
+class ScreeningRequest(BaseModel):
+    trial_id: str
+
+
+def _run_summary(run: ScreeningRun, full: bool) -> dict:
+    out = {"id": str(run.id), "trial_id": run.trial_id, "trial": run.trial, "stats": run.stats,
+           "created_at": run.created_at.isoformat()}
+    if full:
+        out["results"] = run.results
+    return out
+
+
+@app.post("/api/screening/run")
+async def run_screening(req: ScreeningRequest, db: AsyncSession = Depends(get_db)):
+    trial_id = req.trial_id.strip().upper()
+    if not trial_id.startswith("NCT"):
+        raise HTTPException(status_code=400, detail="Enter a ClinicalTrials.gov ID, e.g. NCT04035486")
+    try:
+        trial = await fetch_trial(trial_id)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=502, detail="Could not reach ClinicalTrials.gov")
+
+    rows = (await db.execute(select(Patient))).scalars().all()
+    patients = [{"id": str(p.id), "label": p.label, "display_name": p.display_name, "source": p.source,
+                 "document": p.document, "extraction": p.extraction} for p in rows]
+    try:
+        outcome = await screen_patients(trial, patients)
+    except LLMError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+    trial_info = {k: trial.get(k) for k in ("trial_id", "title", "phase", "status", "cancer_type", "intervention",
+                                            "us_sites", "india_sites", "total_sites")}
+    run = ScreeningRun(trial_id=trial_id, trial=trial_info, results=outcome["results"], stats=outcome["stats"])
+    db.add(run)
+    await db.commit()
+    await db.refresh(run)
+    return _run_summary(run, full=True)
+
+
+@app.get("/api/screening/runs")
+async def list_screening_runs(db: AsyncSession = Depends(get_db)):
+    """Latest run per trial, newest first."""
+    rows = (await db.execute(select(ScreeningRun).order_by(ScreeningRun.created_at.desc()))).scalars().all()
+    seen, out = set(), []
+    for r in rows:
+        if r.trial_id not in seen:
+            seen.add(r.trial_id)
+            out.append(_run_summary(r, full=False))
+    return out
+
+
+@app.get("/api/screening/runs/{trial_id}")
+async def get_screening_run(trial_id: str, db: AsyncSession = Depends(get_db)):
+    run = (await db.execute(
+        select(ScreeningRun).where(ScreeningRun.trial_id == trial_id.upper()).order_by(ScreeningRun.created_at.desc()).limit(1)
+    )).scalar_one_or_none()
+    if not run:
+        raise HTTPException(status_code=404, detail="No screening run for this trial yet")
+    return _run_summary(run, full=True)

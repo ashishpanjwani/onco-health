@@ -96,7 +96,7 @@ function CriterionRow({ c }: { c: CriterionResult }) {
   );
 }
 
-function CriteriaList({ title, items }: { title: string; items: CriterionResult[] }) {
+export function CriteriaList({ title, items }: { title: string; items: CriterionResult[] }) {
   if (items.length === 0) return null;
   return (
     <div>

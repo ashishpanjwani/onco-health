@@ -1,0 +1,3567 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "ffe03103-4688-6712-1c1a-96c135987a1e",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+     ]
+    },
+    "name": [
+     {
+      "use": "official",
+      "family": "Rice937",
+      "given": [
+       "Adaline602"
+      ],
+      "prefix": [
+       "Ms."
+      ]
+     }
+    ],
+    "telecom": [
+     {
+      "system": "phone",
+      "value": "555-713-7998",
+      "use": "home"
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1962-04-19",
+    "address": [
+     {
+      "extension": [
+       {
+        "url": "http://hl7.org/fhir/StructureDefinition/geolocation",
+        "extension": [
+         {
+          "url": "latitude",
+          "valueDecimal": 42.2793000174673
+         },
+         {
+          "url": "longitude",
+          "valueDecimal": -71.08191191248055
+         }
+        ]
+       }
+      ],
+      "line": [
+       "617 Price Station Suite 34"
+      ],
+      "city": "Boston",
+      "state": "MA",
+      "postalCode": "02126",
+      "country": "US"
+     }
+    ],
+    "maritalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+       "code": "S",
+       "display": "Never Married"
+      }
+     ],
+     "text": "Never Married"
+    },
+    "multipleBirthBoolean": false,
+    "communication": [
+     {
+      "language": {
+       "coding": [
+        {
+         "system": "urn:ietf:bcp:47",
+         "code": "en-US",
+         "display": "English (United States)"
+        }
+       ],
+       "text": "English (United States)"
+      }
+     }
+    ],
+    "identifier": [
+     {
+      "type": {
+       "coding": [
+        {
+         "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+         "code": "MR",
+         "display": "Medical Record Number"
+        }
+       ],
+       "text": "Medical Record Number"
+      },
+      "system": "http://hospital.smarthealthit.org",
+      "value": "ffe03103-4688-6712-1c1a-96c135987a1e"
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-1953-23204454d37b",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-1953-23204454d37b",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "37320007",
+       "display": "Loss of teeth (disorder)"
+      }
+     ],
+     "text": "Loss of teeth (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "1999-08-05T06:01:02+05:30",
+    "recordedDate": "1999-08-05T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-b67f-71a7fc62c2d8",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-b67f-71a7fc62c2d8",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "39898005",
+       "display": "Sleep disorder (disorder)"
+      }
+     ],
+     "text": "Sleep disorder (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2000-04-09T06:01:02+05:30",
+    "recordedDate": "2000-04-09T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-606e-ffb9242185f0",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-606e-ffb9242185f0",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "78275009",
+       "display": "Obstructive sleep apnea syndrome (disorder)"
+      }
+     ],
+     "text": "Obstructive sleep apnea syndrome (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2000-04-24T13:46:19+05:30",
+    "recordedDate": "2000-04-24T13:46:19+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-d4a7-a68b0ab7baf2",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-d4a7-a68b0ab7baf2",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "59621000",
+       "display": "Essential hypertension (disorder)"
+      }
+     ],
+     "text": "Essential hypertension (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2002-04-25T06:01:02+05:30",
+    "recordedDate": "2002-04-25T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-aa65-ad45fd8cfa42",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-aa65-ad45fd8cfa42",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "271737000",
+       "display": "Anemia (disorder)"
+      }
+     ],
+     "text": "Anemia (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2003-05-01T06:01:02+05:30",
+    "recordedDate": "2003-05-01T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-a9fb-da9cc86335af",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-a9fb-da9cc86335af",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "239873007",
+       "display": "Osteoarthritis of knee (disorder)"
+      }
+     ],
+     "text": "Osteoarthritis of knee (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2003-12-19T06:01:02+05:30",
+    "recordedDate": "2003-12-19T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-36e7-88f7ae85585a",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-36e7-88f7ae85585a",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "237602007",
+       "display": "Metabolic syndrome X (disorder)"
+      }
+     ],
+     "text": "Metabolic syndrome X (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2008-05-29T06:01:02+05:30",
+    "recordedDate": "2008-05-29T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-b977-4ff2d3cc020b",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-b977-4ff2d3cc020b",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "431855005",
+       "display": "Chronic kidney disease stage 1 (disorder)"
+      }
+     ],
+     "text": "Chronic kidney disease stage 1 (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2022-08-18T06:01:02+05:30",
+    "recordedDate": "2022-08-18T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-d685-69f7c2a90d01",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-d685-69f7c2a90d01",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "127013003",
+       "display": "Disorder of kidney due to diabetes mellitus (disorder)"
+      }
+     ],
+     "text": "Disorder of kidney due to diabetes mellitus (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2022-08-18T06:01:02+05:30",
+    "recordedDate": "2022-08-18T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-50d1-a2d3710fb71e",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-50d1-a2d3710fb71e",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "254837009",
+       "display": "Malignant neoplasm of breast (disorder)"
+      }
+     ],
+     "text": "Malignant neoplasm of breast (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2025-03-27T08:00:13+05:30",
+    "recordedDate": "2025-03-27T08:00:13+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-0af4-ae193fecba80",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ffe03103-4688-6712-0af4-ae193fecba80",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "36971009",
+       "display": "Sinusitis (disorder)"
+      }
+     ],
+     "text": "Sinusitis (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "onsetDateTime": "2026-12-10T06:01:02+05:30",
+    "recordedDate": "2026-12-10T06:01:02+05:30"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-5502-749f5d173efc",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-5502-749f5d173efc",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "imaging",
+        "display": "Imaging"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "44667-4",
+       "display": "Site of distant metastasis in Breast tumor"
+      }
+     ],
+     "text": "Site of distant metastasis in Breast tumor"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-27T08:00:13+05:30",
+    "issued": "2025-03-27T08:00:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "260413007",
+       "display": "None (qualifier value)"
+      }
+     ],
+     "text": "None (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-eb3f-92929ac66613",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-eb3f-92929ac66613",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "imaging",
+        "display": "Imaging"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "21907-1",
+       "display": "Distant metastases.clinical [Class] Cancer"
+      }
+     ],
+     "text": "Distant metastases.clinical [Class] Cancer"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-27T08:00:13+05:30",
+    "issued": "2025-03-27T08:00:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "1229901006",
+       "display": "American Joint Committee on Cancer cM0 (qualifier value)"
+      }
+     ],
+     "text": "American Joint Committee on Cancer cM0 (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-abe1-224e9688748f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-abe1-224e9688748f",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "imaging",
+        "display": "Imaging"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "33728-7",
+       "display": "Size.maximum dimension in Tumor"
+      }
+     ],
+     "text": "Size.maximum dimension in Tumor"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-27T08:00:13+05:30",
+    "issued": "2025-03-27T08:00:13.415+05:30",
+    "valueQuantity": {
+     "value": 3.6766,
+     "unit": "cm",
+     "system": "http://unitsofmeasure.org",
+     "code": "cm"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-6faf-70f46dc8cf34",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-6faf-70f46dc8cf34",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "imaging",
+        "display": "Imaging"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "21905-5",
+       "display": "Primary tumor.clinical [Class] Cancer"
+      }
+     ],
+     "text": "Primary tumor.clinical [Class] Cancer"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-27T08:00:13+05:30",
+    "issued": "2025-03-27T08:00:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "1228929004",
+       "display": "American Joint Committee on Cancer cT2 (qualifier value)"
+      }
+     ],
+     "text": "American Joint Committee on Cancer cT2 (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-f466-832fbc8efc79",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-f466-832fbc8efc79",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "imaging",
+        "display": "Imaging"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85352-3",
+       "display": "Lymph nodes with isolated tumor cells [#] in Cancer specimen by Light microscopy"
+      }
+     ],
+     "text": "Lymph nodes with isolated tumor cells [#] in Cancer specimen by Light microscopy"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-27T08:00:13+05:30",
+    "issued": "2025-03-27T08:00:13.415+05:30",
+    "valueQuantity": {
+     "value": 0,
+     "unit": "{#}",
+     "system": "http://unitsofmeasure.org",
+     "code": "{#}"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-2a1b-9087947930ef",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-2a1b-9087947930ef",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-clinical-result"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "imaging",
+        "display": "Imaging"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "21906-3",
+       "display": "Regional lymph nodes.clinical [Class] Cancer"
+      }
+     ],
+     "text": "Regional lymph nodes.clinical [Class] Cancer"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-27T08:00:13+05:30",
+    "issued": "2025-03-27T08:00:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "1229967007",
+       "display": "American Joint Committee on Cancer cN0 (qualifier value)"
+      }
+     ],
+     "text": "American Joint Committee on Cancer cN0 (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-7461-4defa8daa820",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-7461-4defa8daa820",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85319-2",
+       "display": "HER2 [Presence] in Breast cancer specimen by Immune stain"
+      }
+     ],
+     "text": "HER2 [Presence] in Breast cancer specimen by Immune stain"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-28T12:48:13+05:30",
+    "issued": "2025-03-28T12:48:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "260385009",
+       "display": "Negative (qualifier value)"
+      }
+     ],
+     "text": "Negative (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-c356-db17de7eba59",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-c356-db17de7eba59",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85318-4",
+       "display": "ERBB2 gene duplication [Presence] in Breast cancer specimen by FISH"
+      }
+     ],
+     "text": "ERBB2 gene duplication [Presence] in Breast cancer specimen by FISH"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-28T12:48:13+05:30",
+    "issued": "2025-03-28T12:48:13.415+05:30",
+    "valueString": "less than 1.8"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-4441-a16fd498f8f5",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-4441-a16fd498f8f5",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85337-4",
+       "display": "Estrogen receptor Ag [Presence] in Breast cancer specimen by Immune stain"
+      }
+     ],
+     "text": "Estrogen receptor Ag [Presence] in Breast cancer specimen by Immune stain"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-28T12:48:13+05:30",
+    "issued": "2025-03-28T12:48:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "10828004",
+       "display": "Positive (qualifier value)"
+      }
+     ],
+     "text": "Positive (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-c1df-77c69a332475",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-c1df-77c69a332475",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85339-0",
+       "display": "Progesterone receptor Ag [Presence] in Breast cancer specimen by Immune stain"
+      }
+     ],
+     "text": "Progesterone receptor Ag [Presence] in Breast cancer specimen by Immune stain"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-28T12:48:13+05:30",
+    "issued": "2025-03-28T12:48:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "260385009",
+       "display": "Negative (qualifier value)"
+      }
+     ],
+     "text": "Negative (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-6556-8cec880d53cd",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-6556-8cec880d53cd",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "21908-9",
+       "display": "Stage group.clinical Cancer"
+      }
+     ],
+     "text": "Stage group.clinical Cancer"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-28T12:48:13+05:30",
+    "issued": "2025-03-28T12:48:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "1222766008",
+       "display": "American Joint Committee on Cancer stage IIA (qualifier value)"
+      }
+     ],
+     "text": "American Joint Committee on Cancer stage IIA (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-a2a2-35db90b974d5",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-a2a2-35db90b974d5",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "21908-9",
+       "display": "Stage group.clinical Cancer"
+      }
+     ],
+     "text": "Stage group.clinical Cancer"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-03-28T12:48:13+05:30",
+    "issued": "2025-03-28T12:48:13.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "258219007",
+       "display": "Stage 2 (qualifier value)"
+      }
+     ],
+     "text": "Stage 2 (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-e020-b940c3a3fc2b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-e020-b940c3a3fc2b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "procedure",
+        "display": "Procedure"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "59557-9",
+       "display": "Treatment status Cancer"
+      }
+     ],
+     "text": "Treatment status Cancer"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-06-03T08:19:27+05:30",
+    "issued": "2025-06-03T08:19:27.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "445528004",
+       "display": "Treatment changed (situation)"
+      }
+     ],
+     "text": "Treatment changed (situation)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-7358-c752b08bb2d3",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-7358-c752b08bb2d3",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "therapy",
+        "display": "Therapy"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "88040-1",
+       "display": "Response to cancer treatment"
+      }
+     ],
+     "text": "Response to cancer treatment"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2025-06-03T08:19:27+05:30",
+    "issued": "2025-06-03T08:19:27.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "385633008",
+       "display": "Improving (qualifier value)"
+      }
+     ],
+     "text": "Improving (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-20af-2f7836ccd51d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-20af-2f7836ccd51d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "therapy",
+        "display": "Therapy"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "88040-1",
+       "display": "Response to cancer treatment"
+      }
+     ],
+     "text": "Response to cancer treatment"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-04-09T10:51:49+05:30",
+    "issued": "2026-04-09T10:51:49.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "385633008",
+       "display": "Improving (qualifier value)"
+      }
+     ],
+     "text": "Improving (qualifier value)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-4824-b6ea304ba365",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-4824-b6ea304ba365",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "social-history",
+        "display": "Social history"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "72166-2",
+       "display": "Tobacco smoking status"
+      }
+     ],
+     "text": "Tobacco smoking status"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2024-12-19T06:01:02+05:30",
+    "issued": "2024-12-19T06:01:02.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "266919005",
+       "display": "Never smoked tobacco (finding)"
+      }
+     ],
+     "text": "Never smoked tobacco (finding)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-1cbd-9ca8c2d61bdd",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-1cbd-9ca8c2d61bdd",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Glucose [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 82.7,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-2fb0-661c69d28841",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-2fb0-661c69d28841",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "3094-0",
+       "display": "Urea nitrogen [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Urea nitrogen [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 19,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-b583-9e5af1aa79b7",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-b583-9e5af1aa79b7",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Creatinine [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 1.4597,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-d0a0-877a1b75c8a1",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-d0a0-877a1b75c8a1",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "17861-6",
+       "display": "Calcium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Calcium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 9.35,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-4ec9-e95bd235b401",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-4ec9-e95bd235b401",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2951-2",
+       "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Sodium [Moles/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 141.17,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-901a-032f7e807bd5",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-901a-032f7e807bd5",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2823-3",
+       "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Potassium [Moles/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 4.38,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-0626-e6e78b97ec82",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-0626-e6e78b97ec82",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2075-0",
+       "display": "Chloride [Moles/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Chloride [Moles/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 102.93,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-d1a9-80cf672606e9",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-d1a9-80cf672606e9",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2028-9",
+       "display": "Carbon dioxide, total [Moles/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Carbon dioxide, total [Moles/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 22.34,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-e0f6-7b7c236edd56",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-e0f6-7b7c236edd56",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "33914-3",
+       "display": "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M"
+      }
+     ],
+     "text": "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 115.61,
+     "unit": "mL/min/{1.73_m2}",
+     "system": "http://unitsofmeasure.org",
+     "code": "mL/min/{1.73_m2}"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-f620-ea4fa224f060",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-f620-ea4fa224f060",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ],
+     "text": "Hemoglobin A1c/Hemoglobin.total in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-26T06:01:02+05:30",
+    "issued": "2026-11-26T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 2.93,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-7d9f-57fb523be20b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-7d9f-57fb523be20b",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-height"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8302-2",
+       "display": "Body Height"
+      }
+     ],
+     "text": "Body Height"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 148.2,
+     "unit": "cm",
+     "system": "http://unitsofmeasure.org",
+     "code": "cm"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-261b-225512aa48ac",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-261b-225512aa48ac",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "72514-3",
+       "display": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+      }
+     ],
+     "text": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 4,
+     "unit": "{score}",
+     "system": "http://unitsofmeasure.org",
+     "code": "{score}"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-8145-27684503e7b7",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-8145-27684503e7b7",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-weight"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "29463-7",
+       "display": "Body Weight"
+      }
+     ],
+     "text": "Body Weight"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 62.3,
+     "unit": "kg",
+     "system": "http://unitsofmeasure.org",
+     "code": "kg"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-04ec-0804591b5d3c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-04ec-0804591b5d3c",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-bmi"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "39156-5",
+       "display": "Body mass index (BMI) [Ratio]"
+      }
+     ],
+     "text": "Body mass index (BMI) [Ratio]"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 28.37,
+     "unit": "kg/m2",
+     "system": "http://unitsofmeasure.org",
+     "code": "kg/m2"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-5d84-00515e899e4e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-5d84-00515e899e4e",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4",
+       "display": "Heart rate"
+      }
+     ],
+     "text": "Heart rate"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 70,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-48f1-cb61a2d106cf",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-48f1-cb61a2d106cf",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-respiratory-rate"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "9279-1",
+       "display": "Respiratory rate"
+      }
+     ],
+     "text": "Respiratory rate"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 12,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-ad6a-a718ca3fb744",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-ad6a-a718ca3fb744",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2339-0",
+       "display": "Glucose [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Glucose [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 66.16,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-770f-2f8dde3f2585",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-770f-2f8dde3f2585",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6299-2",
+       "display": "Urea nitrogen [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Urea nitrogen [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 13.65,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-cc1a-1251bf1956ba",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-cc1a-1251bf1956ba",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "38483-4",
+       "display": "Creatinine [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Creatinine [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 0.64,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-ecbd-cdae84aded47",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-ecbd-cdae84aded47",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "49765-1",
+       "display": "Calcium [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Calcium [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 10.14,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-eb48-4e0db337d450",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-eb48-4e0db337d450",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2947-0",
+       "display": "Sodium [Moles/volume] in Blood"
+      }
+     ],
+     "text": "Sodium [Moles/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 141.04,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-9a30-5075486fe69f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-9a30-5075486fe69f",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6298-4",
+       "display": "Potassium [Moles/volume] in Blood"
+      }
+     ],
+     "text": "Potassium [Moles/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 4.73,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-0797-bfe8fe042701",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-0797-bfe8fe042701",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2069-3",
+       "display": "Chloride [Moles/volume] in Blood"
+      }
+     ],
+     "text": "Chloride [Moles/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 108.33,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-a975-ecc1fdcdb092",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-a975-ecc1fdcdb092",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "20565-8",
+       "display": "Carbon dioxide, total [Moles/volume] in Blood"
+      }
+     ],
+     "text": "Carbon dioxide, total [Moles/volume] in Blood"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueQuantity": {
+     "value": 26.37,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-3de2-11d797f85ba2",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ffe03103-4688-6712-3de2-11d797f85ba2",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "social-history",
+        "display": "Social history"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "72166-2",
+       "display": "Tobacco smoking status"
+      }
+     ],
+     "text": "Tobacco smoking status"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "effectiveDateTime": "2026-11-19T06:01:02+05:30",
+    "issued": "2026-11-19T06:01:02.415+05:30",
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "266919005",
+       "display": "Never smoked tobacco (finding)"
+      }
+     ],
+     "text": "Never smoked tobacco (finding)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-198f-7c7d745570cb",
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "ffe03103-4688-6712-198f-7c7d745570cb",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "122548005",
+       "display": "Biopsy of breast (procedure)"
+      }
+     ],
+     "text": "Biopsy of breast (procedure)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "performedPeriod": {
+     "start": "2025-03-27",
+     "end": "2025-03-27"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-f4c2-60ee876782a4",
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "ffe03103-4688-6712-f4c2-60ee876782a4",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "434363004",
+       "display": "Human epidermal growth factor receptor 2 gene detection by fluorescence in situ hybridization (procedure)"
+      }
+     ],
+     "text": "Human epidermal growth factor receptor 2 gene detection by fluorescence in situ hybridization (procedure)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "performedPeriod": {
+     "start": "2025-03-27",
+     "end": "2025-03-28"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-89ab-8339a6a76eef",
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "ffe03103-4688-6712-89ab-8339a6a76eef",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "433114000",
+       "display": "Human epidermal growth factor receptor 2 gene detection by immunohistochemistry (procedure)"
+      }
+     ],
+     "text": "Human epidermal growth factor receptor 2 gene detection by immunohistochemistry (procedure)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "performedPeriod": {
+     "start": "2025-03-28",
+     "end": "2025-03-28"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-f5b4-38034bb65e91",
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "ffe03103-4688-6712-f5b4-38034bb65e91",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "392021009",
+       "display": "Lumpectomy of breast (procedure)"
+      }
+     ],
+     "text": "Lumpectomy of breast (procedure)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "performedPeriod": {
+     "start": "2025-04-05",
+     "end": "2025-04-05"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-c96a-88803ab339ab",
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "ffe03103-4688-6712-c96a-88803ab339ab",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "33195004",
+       "display": "External beam radiation therapy procedure (procedure)"
+      }
+     ],
+     "text": "External beam radiation therapy procedure (procedure)"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "performedPeriod": {
+     "start": "2025-04-18",
+     "end": "2025-05-30"
+    },
+    "note": [
+     {
+      "text": "34 sessions"
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-7c1a-7373accaf7b9",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ffe03103-4688-6712-7c1a-7373accaf7b9",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ],
+      "text": "Community"
+     }
+    ],
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "849574",
+       "display": "Naproxen sodium 220 MG Oral Tablet"
+      }
+     ],
+     "text": "Naproxen sodium 220 MG Oral Tablet"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "authoredOn": "2003-12-19"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-1cec-7887126230c2",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ffe03103-4688-6712-1cec-7887126230c2",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+     ]
+    },
+    "status": "completed",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "outpatient",
+        "display": "Outpatient"
+       }
+      ],
+      "text": "Outpatient"
+     }
+    ],
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "authoredOn": "2025-06-03",
+    "dosageInstruction": [
+     {
+      "sequence": 1,
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 1.0,
+        "periodUnit": "d"
+       }
+      },
+      "asNeededBoolean": false,
+      "doseAndRate": [
+       {
+        "type": {
+         "coding": [
+          {
+           "system": "http://terminology.hl7.org/CodeSystem/dose-rate-type",
+           "code": "ordered",
+           "display": "Ordered"
+          }
+         ]
+        },
+        "doseQuantity": {
+         "value": 1.0
+        }
+       }
+      ]
+     }
+    ],
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "198240",
+       "display": "Tamoxifen 10 MG Oral Tablet"
+      }
+     ],
+     "text": "Tamoxifen 10 MG Oral Tablet"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-c184-d71497104e30",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ffe03103-4688-6712-c184-d71497104e30",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ],
+      "text": "Community"
+     }
+    ],
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "106892",
+       "display": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+      }
+     ],
+     "text": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "authoredOn": "2026-11-26"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-425e-705a4cc09b45",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ffe03103-4688-6712-425e-705a4cc09b45",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ],
+      "text": "Community"
+     }
+    ],
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "314076",
+       "display": "lisinopril 10 MG Oral Tablet"
+      }
+     ],
+     "text": "lisinopril 10 MG Oral Tablet"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "authoredOn": "2026-11-26",
+    "dosageInstruction": [
+     {
+      "sequence": 1,
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 1.0,
+        "periodUnit": "d"
+       }
+      },
+      "asNeededBoolean": false,
+      "doseAndRate": [
+       {
+        "type": {
+         "coding": [
+          {
+           "system": "http://terminology.hl7.org/CodeSystem/dose-rate-type",
+           "code": "ordered",
+           "display": "Ordered"
+          }
+         ]
+        },
+        "doseQuantity": {
+         "value": 1.0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ffe03103-4688-6712-21e2-90d16daba7ce",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ffe03103-4688-6712-21e2-90d16daba7ce",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ],
+      "text": "Community"
+     }
+    ],
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "562251",
+       "display": "Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet"
+      }
+     ],
+     "text": "Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet"
+    },
+    "subject": {
+     "reference": "urn:uuid:ffe03103-4688-6712-1c1a-96c135987a1e"
+    },
+    "authoredOn": "2026-12-10"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:b035eeee-5717-4237-8719-3ae60e819bf0",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "b035eeee-5717-4237-8719-3ae60e819bf0",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Histology"
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueCodeableConcept": {
+     "text": "Invasive ductal carcinoma"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:027a1937-64d1-437d-9943-c99b8906d480",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "027a1937-64d1-437d-9943-c99b8906d480",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "exam"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Primary tumor site"
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueCodeableConcept": {
+     "text": "Right breast, lower outer quadrant"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:19e4ff46-34e8-45d9-9ba7-53adc732bf2a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "19e4ff46-34e8-45d9-9ba7-53adc732bf2a",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Biomarker: Ki-67"
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueCodeableConcept": {
+     "text": "Reported"
+    },
+    "component": [
+     {
+      "code": {
+       "text": "Value"
+      },
+      "valueString": "40%"
+     }
+    ],
+    "method": {
+     "text": "IHC"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cff572d2-2504-40d1-95b6-dda202612879",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "cff572d2-2504-40d1-95b6-dda202612879",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Biomarker: Germline BRCA1/2"
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueCodeableConcept": {
+     "text": "No pathogenic variant"
+    },
+    "method": {
+     "text": "Germline panel"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:eec456a1-4b4e-407d-badc-c7782318e81e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "eec456a1-4b4e-407d-badc-c7782318e81e",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Biomarker: PIK3CA"
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueCodeableConcept": {
+     "text": "Wild-type"
+    },
+    "method": {
+     "text": "NGS (tissue)"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:60b8e771-1ebb-43c1-8e4e-fa7faac9e63a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "60b8e771-1ebb-43c1-8e4e-fa7faac9e63a",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "survey"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "ECOG Performance Status score",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "89247-1",
+       "display": "ECOG Performance Status score"
+      }
+     ]
+    },
+    "effectiveDateTime": "2026-11-20",
+    "valueInteger": 1
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:d4da64dc-abac-4e28-91b5-eb2d74174d87",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "d4da64dc-abac-4e28-91b5-eb2d74174d87",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Hemoglobin [Mass/volume] in Blood",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "effectiveDateTime": "2025-03-28",
+    "valueQuantity": {
+     "value": 12.2,
+     "unit": "g/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:2effb541-3ab4-4852-b0e8-7036dfd05d2e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "2effb541-3ab4-4852-b0e8-7036dfd05d2e",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Platelets [#/volume] in Blood by Automated count",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueQuantity": {
+     "value": 171.0,
+     "unit": "10*3/uL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:273457e1-371b-4335-97d4-f2c213600a78",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "273457e1-371b-4335-97d4-f2c213600a78",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Neutrophils [#/volume] in Blood by Automated count",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "751-8",
+       "display": "Neutrophils [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "effectiveDateTime": "2025-04-03",
+    "valueQuantity": {
+     "value": 5.4,
+     "unit": "10*3/uL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aa1d6783-780c-491c-a3e6-a1493b987e6c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "aa1d6783-780c-491c-a3e6-a1493b987e6c",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "1742-6",
+       "display": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "effectiveDateTime": "2025-04-11",
+    "valueQuantity": {
+     "value": 37.0,
+     "unit": "U/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:a89d4611-e8ed-4dec-9707-cc484c5fb0ba",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "a89d4611-e8ed-4dec-9707-cc484c5fb0ba",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "1920-8",
+       "display": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "effectiveDateTime": "2025-04-02",
+    "valueQuantity": {
+     "value": 16.6,
+     "unit": "U/L"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:51c7bffe-38f9-4602-bf81-b58e3c369930",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "51c7bffe-38f9-4602-bf81-b58e3c369930",
+    "status": "final",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Bilirubin.total [Mass/volume] in Serum or Plasma",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "1975-2",
+       "display": "Bilirubin.total [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "effectiveDateTime": "2025-04-15",
+    "valueQuantity": {
+     "value": 0.4,
+     "unit": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:8c149640-332d-41e1-a9a4-9059307080d4",
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "8c149640-332d-41e1-a9a4-9059307080d4",
+    "status": "current",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "type": {
+     "text": "Surgical pathology report",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "11526-1",
+       "display": "Surgical pathology report"
+      }
+     ]
+    },
+    "date": "2025-04-03",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain",
+       "data": "U1VSR0lDQUwgUEFUSE9MT0dZIFJFUE9SVApEYXRlOiAyMDI1LTAzLTI3ClNwZWNpbWVuOiBSaWdodCBicmVhc3QsIGxvd2VyIG91dGVyIHF1YWRyYW50LCB1bHRyYXNvdW5kLWd1aWRlZCBjb3JlIG5lZWRsZSBiaW9wc3kuCkNsaW5pY2FsIGhpc3Rvcnk6IDY0LXllYXItb2xkIGZlbWFsZSB3aXRoIGEgYnJlYXN0IG1hc3Mgb24gaW1hZ2luZy4KCkZJTkFMIERJQUdOT1NJUzoKUmlnaHQgYnJlYXN0LCBsb3dlciBvdXRlciBxdWFkcmFudDogSW52YXNpdmUgZHVjdGFsIGNhcmNpbm9tYSwgd2VsbCBkaWZmZXJlbnRpYXRlZCAoRzEpLgpMeW1waG92YXNjdWxhciBpbnZhc2lvbjogbm90IGlkZW50aWZpZWQuCgpBTkNJTExBUlkgU1RVRElFUzoKLSBLaS02NzogUmVwb3J0ZWQgKDQwJSkgW0lIQ10KLSBHZXJtbGluZSBCUkNBMS8yOiBObyBwYXRob2dlbmljIHZhcmlhbnQgW0dlcm1saW5lIHBhbmVsXQotIFBJSzNDQTogV2lsZC10eXBlIFtOR1MgKHRpc3N1ZSldCgpDb21tZW50OiBUdW1vciBjb250ZW50IG9mIHRoZSBzcGVjaW1lbiBpcyBhZGVxdWF0ZSBmb3IgbW9sZWN1bGFyIHRlc3RpbmcuIFJlc3VsdHMgd2VyZSBkaXNjdXNzZWQgd2l0aCB0aGUgdHJlYXRpbmcgb25jb2xvZ2lzdC4="
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:40576b76-2809-4366-956b-01092f0e3847",
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "40576b76-2809-4366-956b-01092f0e3847",
+    "status": "current",
+    "meta": {
+     "tag": [
+      {
+       "system": "http://onco-health.app/tags",
+       "code": "synthetic-enrichment",
+       "display": "Added by Claude to a Synthea record (synthetic)"
+      }
+     ]
+    },
+    "type": {
+     "text": "Oncology progress note",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "11506-3",
+       "display": "Oncology progress note"
+      }
+     ]
+    },
+    "date": "2026-11-20",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain",
+       "data": "T05DT0xPR1kgUFJPR1JFU1MgTk9URQpQYXRpZW50OiA2NC15ZWFyLW9sZCBmZW1hbGUKCkRpYWdub3NpczogSW52YXNpdmUgZHVjdGFsIGNhcmNpbm9tYSBvZiB0aGUgcmlnaHQgYnJlYXN0LCBsb3dlciBvdXRlciBxdWFkcmFudCwgQUpDQyBzdGFnZSBJSSwgZGlhZ25vc2VkIDIwMjUtMDMtMjcuClRyZWF0bWVudCB0byBkYXRlOiBzeXN0ZW1pYyB0aGVyYXB5IHdpdGggdGFtb3hpZmVuOyBleHRlcm5hbCBiZWFtIHJhZGlhdGlvbiB0aGVyYXB5IHByb2NlZHVyZSwgbHVtcGVjdG9teSBvZiBicmVhc3QuCgpJbnRlcnZhbCBoaXN0b3J5OiBTZWVuIHRvZGF5IGZvciBmb2xsb3ctdXAuIFRvbGVyYXRpbmcgY2FyZSB3aXRob3V0IG5ldyBjb21wbGFpbnRzLiBBcHBldGl0ZSBzdGFibGUuClBlcmZvcm1hbmNlIHN0YXR1czogRUNPRyAxIChyZXN0cmljdGVkIGluIHN0cmVudW91cyBhY3Rpdml0eSBidXQgYW1idWxhdG9yeSkuCk1vbGVjdWxhciBwcm9maWxlOiBLaS02NzogUmVwb3J0ZWQgKDQwJSkgW0lIQ107IEdlcm1saW5lIEJSQ0ExLzI6IE5vIHBhdGhvZ2VuaWMgdmFyaWFudCBbR2VybWxpbmUgcGFuZWxdOyBQSUszQ0E6IFdpbGQtdHlwZSBbTkdTICh0aXNzdWUpXS4KCkFzc2Vzc21lbnQgYW5kIHBsYW46IFN1cnZlaWxsYW5jZSB3aXRoIENUIGltYWdpbmcgZXZlcnkgMy02IG1vbnRocyBhbmQgbGFicyBhdCBlYWNoIHZpc2l0LiBSZXR1cm4gc29vbmVyIGZvciBuZXcgc3ltcHRvbXMu"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "meta": {
+  "tag": [
+   {
+    "system": "http://onco-health.app/tags",
+    "code": "synthetic",
+    "display": "Synthetic patient: Synthea record with template enrichment"
+   }
+  ]
+ }
+}

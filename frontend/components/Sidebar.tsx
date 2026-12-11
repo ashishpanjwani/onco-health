@@ -9,11 +9,13 @@ import {
   ClipboardList,
   BarChart3,
   Activity,
+  ScanSearch,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/", label: "Patients", icon: Users },
+  { href: "/screening", label: "Trial Screening", icon: ScanSearch },
   { href: "/analyze", label: "Document Analysis", icon: FileSearch },
   { href: "/trials", label: "Trial Matching", icon: FlaskConical },
   { href: "/visit-prep", label: "Visit Prep", icon: ClipboardList },

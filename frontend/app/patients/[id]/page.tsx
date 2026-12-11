@@ -8,7 +8,7 @@ import { api, PatientRecord, Region } from "@/lib/api";
 import { PipelineSummary, RegionPicker, TrialMatchCard } from "@/components/TrialMatchCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, ArrowLeft, Trash2, FlaskConical, ClipboardList } from "lucide-react";
+import { Loader2, ArrowLeft, Trash2, FlaskConical, ClipboardList, FileText } from "lucide-react";
 
 // ── Field row ──────────────────────────────────────────────────────────────────
 
@@ -115,8 +115,10 @@ export default function PatientPage() {
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Patients
           </button>
-          <h1 className="text-xl font-bold text-slate-900">{patient.label}</h1>
+          <h1 className="text-xl font-bold text-slate-900">{patient.display_name || patient.label}</h1>
           <p className="text-xs text-slate-400 mt-0.5">
+            {patient.display_name && <>{patient.label} · </>}
+            {patient.source === "fhir" ? "Imported from EHR (FHIR)" : patient.source === "pdf" ? "From uploaded PDF" : "From pasted document"} ·{" "}
             Added {new Date(patient.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
           </p>
         </div>
@@ -216,6 +218,9 @@ export default function PatientPage() {
                 <ClipboardList className="w-3.5 h-3.5" /> Visit Prep
                 {patient.has_visit_prep && <span className="w-1.5 h-1.5 rounded-full bg-green-500 ml-1" />}
               </TabsTrigger>
+              <TabsTrigger value="record" className="flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5" /> Source Record
+              </TabsTrigger>
             </TabsList>
 
             {/* Trial Matching tab */}
@@ -297,6 +302,22 @@ export default function PatientPage() {
                   </button>
                 </div>
               )}
+            </TabsContent>
+
+            {/* Source record tab: what trial matching quotes evidence from */}
+            <TabsContent value="record">
+              <Card>
+                <CardContent className="pt-4">
+                  <p className="text-[11px] text-slate-400 mb-2">
+                    {patient.source === "fhir"
+                      ? "Chart summary generated from the patient's FHIR record. Trial matching quotes its evidence from this text."
+                      : "The original document. Trial matching quotes its evidence from this text."}
+                  </p>
+                  <pre className="text-xs text-slate-700 whitespace-pre-wrap font-mono leading-relaxed max-h-[70vh] overflow-y-auto">
+                    {patient.document}
+                  </pre>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>

@@ -72,6 +72,18 @@ export const api = {
   getSample: (name: string) => get<{ text: string }>(`/api/samples/${name}`),
   runEvaluation: () => post<EvaluationReport>("/api/evaluate/run", {}),
 
+  // EHR import
+  syncEhr: () => post<{ records: number; created: number; already_present: number; errors: string[] }>("/api/ehr/sync", {}),
+  importFhir: (bundle: unknown) =>
+    post<{ id: string; label: string; extraction: ExtractionResult }>("/api/patients/import-fhir", bundle),
+
+  // Coordinator screening
+  suggestedTrials: (region: Region = "us_india") =>
+    get<SuggestedTrialGroup[]>(`/api/screening/suggested-trials?region=${region}`),
+  runScreening: (trial_id: string) => post<ScreeningRun>("/api/screening/run", { trial_id }),
+  listScreeningRuns: () => get<ScreeningRun[]>("/api/screening/runs"),
+  getScreeningRun: (trial_id: string) => get<ScreeningRun>(`/api/screening/runs/${trial_id}`),
+
   // Patients
   listPatients: () => get<PatientSummary[]>("/api/patients"),
   createPatient: (document: string) =>
@@ -205,15 +217,20 @@ export interface VisitPrepResult {
   patient_profile: string;
 }
 
+export type PatientSource = "document" | "fhir" | "pdf";
+
 export interface PatientSummary {
   id: string;
   label: string;
+  display_name?: string | null;
+  source?: PatientSource;
   created_at: string;
   has_trial_matches: boolean;
   has_visit_prep: boolean;
 }
 
 export interface PatientRecord extends PatientSummary {
+  document?: string;
   extraction: ExtractionResult;
   trial_matches: TrialMatchResult | null;
   visit_prep: string | null;
@@ -249,4 +266,55 @@ export interface EvaluationReport {
     per_field_accuracy: Record<string, number>;
   };
   cases: CaseResult[];
+}
+
+export interface SuggestedTrial {
+  trial_id: string;
+  title: string;
+  phase: string;
+  status: string;
+  us_sites: number | null;
+  india_sites: number | null;
+  total_sites: number | null;
+}
+
+export interface SuggestedTrialGroup {
+  cancer: "lung" | "breast" | "colorectal";
+  patients: number;
+  trials: SuggestedTrial[];
+}
+
+export interface ScreeningResult {
+  patient_id: string;
+  label: string;
+  display_name: string | null;
+  source: PatientSource | null;
+  eligibility_verdict?: TrialMatch["eligibility_verdict"];
+  match_score?: number;
+  counts?: Record<CriterionStatus, number>;
+  criteria?: CriterionResult[];
+  to_confirm?: string[];
+  match_rationale?: string;
+  skip_reason?: string;
+  error?: string;
+}
+
+export interface ScreeningRun {
+  id: string;
+  trial_id: string;
+  trial: SuggestedTrial & { cancer_type: string; intervention: string };
+  stats: {
+    patients_total: number;
+    checked: number;
+    failed: number;
+    skipped: number;
+    verdicts: Record<TrialMatch["eligibility_verdict"], number>;
+    criteria_per_patient: number;
+    evidence_verified_rate: number | null;
+    seconds: number;
+    usage: MatchPipelineStats["usage"];
+    errors: string[];
+  };
+  created_at: string;
+  results?: ScreeningResult[];
 }

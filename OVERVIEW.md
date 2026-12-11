@@ -67,6 +67,12 @@ This shows how far the AI's output can be trusted, rather than just asserting th
 
 ---
 
+### 2b. Screens the whole patient list for one trial
+The **Trial Screening** page works the other way round, the way a trial-site coordinator does: pick an open trial, and OncoAgent checks every relevant patient against it, criterion by criterion, then ranks the candidates. Patients with a different cancer type are skipped without spending an AI call. Each candidate comes with the evidence for each criterion and a checklist of what still needs confirming.
+
+### Where patients come from
+In a real clinic, patient data comes from the hospital's records system, not from pasted reports. OncoAgent imports records in **FHIR**, the standard format for health records in the US: **Sync from EHR** loads 25 synthetic cancer patients (lung, breast and colorectal) generated with Synthea and filled in with realistic biomarkers, staging, pathology reports and clinic notes. A single FHIR file can also be uploaded. Pasting a document still works for quick tests.
+
 ## How a doctor uses it
 
 1. **Create a patient**: on the home page, paste a clinical document (or load one of the 10 sample records) and submit. OncoAgent extracts the data and saves a patient record, labeled automatically, for example "NSCLC — Stage IIIA".

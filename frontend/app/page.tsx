@@ -4,7 +4,13 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { api, PatientSummary, Sample } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Plus, FlaskConical, ClipboardList, Trash2, FileSearch, BarChart3, ChevronRight } from "lucide-react";
+import { Loader2, Plus, FlaskConical, ClipboardList, Trash2, FileSearch, BarChart3, ChevronRight, Database, Upload, ScanSearch } from "lucide-react";
+
+function SourceBadge({ source }: { source?: PatientSummary["source"] }) {
+  if (source === "fhir") return <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">EHR</span>;
+  if (source === "pdf") return <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-medium">PDF</span>;
+  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Pasted</span>;
+}
 
 function StatusBadge({ active, label }: { active: boolean; label: string }) {
   return (
@@ -28,14 +34,53 @@ export default function PatientsPage() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [showAllSamples, setShowAllSamples] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
-  useEffect(() => {
+  const refreshPatients = () =>
     api.listPatients()
       .then(setPatients)
       .catch(() => {})
       .finally(() => setLoadingPatients(false));
+
+  useEffect(() => {
+    refreshPatients();
     api.getSamples().then(setSamples).catch(() => {});
   }, []);
+
+  const syncEhr = async () => {
+    setSyncing(true);
+    setSyncMessage(null);
+    try {
+      const r = await api.syncEhr();
+      setSyncMessage(
+        r.created > 0
+          ? `Imported ${r.created} new patient${r.created === 1 ? "" : "s"} from the EHR (${r.records} records checked).`
+          : `Up to date: all ${r.records} EHR records are already imported.`
+      );
+      await refreshPatients();
+    } catch (e: unknown) {
+      setSyncMessage(e instanceof Error ? e.message : "EHR sync failed.");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const importFhirFile = async (file: File) => {
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const bundle = JSON.parse(await file.text());
+      const result = await api.importFhir(bundle);
+      router.push(`/patients/${result.id}`);
+    } catch (e: unknown) {
+      setCreateError(
+        e instanceof SyntaxError ? "That file isn't valid JSON." : e instanceof Error ? e.message.replace(/^API error \d+: /, "") : "Import failed."
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const loadSample = async (id: string) => {
     setLoadingSample(id);
@@ -94,6 +139,16 @@ export default function PatientsPage() {
               : "No patients yet"}
           </p>
         </div>
+        <div className="flex items-center gap-2">
+        <button
+          onClick={syncEhr}
+          disabled={syncing}
+          title="Simulates the scheduled sync from the hospital's EHR (synthetic Synthea patients via FHIR)"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-colors"
+        >
+          {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
+          Sync from EHR
+        </button>
         <button
           onClick={() => { setShowNew((v) => !v); setCreateError(null); setDocText(""); }}
           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200"
@@ -101,13 +156,36 @@ export default function PatientsPage() {
           <Plus className="w-4 h-4" />
           New Patient
         </button>
+        </div>
       </div>
+
+      {syncMessage && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-blue-800">
+          <span>{syncMessage}</span>
+          {patients.some((p) => p.source === "fhir") && (
+            <a href="/screening" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline shrink-0">
+              <ScanSearch className="w-3.5 h-3.5" /> Screen them for trials
+            </a>
+          )}
+        </div>
+      )}
 
       {/* New patient panel */}
       {showNew && (
         <Card className="mb-6 border-blue-200 shadow-sm">
           <CardContent className="pt-4 space-y-3">
-            <p className="text-sm font-semibold text-slate-700">Paste a clinical document to create a patient record</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-slate-700">Add a patient from a FHIR record, or paste a clinical document</p>
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg cursor-pointer transition-colors">
+                <Upload className="w-3.5 h-3.5" /> Upload FHIR record (.json)
+                <input
+                  type="file"
+                  accept=".json,application/json,application/fhir+json"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) importFhirFile(f); e.target.value = ""; }}
+                />
+              </label>
+            </div>
 
             {/* Sample loaders */}
             {samples.length > 0 && (
@@ -174,7 +252,7 @@ export default function PatientsPage() {
       ) : patients.length === 0 && !showNew ? (
         <div className="text-center py-20 text-slate-400">
           <p className="text-base font-medium">No patients yet</p>
-          <p className="text-sm mt-1">Click <span className="font-semibold">New Patient</span> to get started</p>
+          <p className="text-sm mt-1">Click <span className="font-semibold">Sync from EHR</span> to load the hospital patient list, or <span className="font-semibold">New Patient</span> to add one</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -186,8 +264,12 @@ export default function PatientsPage() {
             >
               <div className="flex items-center gap-4 min-w-0">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-800 truncate">{p.label}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-slate-800 truncate">{p.display_name || p.label}</p>
+                    <SourceBadge source={p.source} />
+                  </div>
                   <p className="text-xs text-slate-400 mt-0.5">
+                    {p.display_name && <>{p.label} · </>}
                     {new Date(p.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 </div>
