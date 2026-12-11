@@ -80,6 +80,7 @@ export const api = {
   // Coordinator screening
   suggestedTrials: (region: Region = "us_india") =>
     get<SuggestedTrialGroup[]>(`/api/screening/suggested-trials?region=${region}`),
+  previewTrial: (trial_id: string) => get<TrialPreview>(`/api/screening/trials/${trial_id}`),
   runScreening: (trial_id: string) => post<ScreeningRun>("/api/screening/run", { trial_id }),
   listScreeningRuns: () => get<ScreeningRun[]>("/api/screening/runs"),
   getScreeningRun: (trial_id: string) => get<ScreeningRun>(`/api/screening/runs/${trial_id}`),
@@ -284,11 +285,35 @@ export interface SuggestedTrialGroup {
   trials: SuggestedTrial[];
 }
 
-export interface ScreeningResult {
+/** A patient as Trial Screening lists them: name, source and a one-line clinical summary. */
+export interface ScreeningPatient {
   patient_id: string;
   label: string;
   display_name: string | null;
   source: PatientSource | null;
+  brief?: string;
+}
+
+export interface TrialDetails extends SuggestedTrial {
+  cancer_type: string;
+  intervention: string;
+  eligibility_criteria: string;
+  brief_summary: string;
+  minimum_age: string | null;
+  maximum_age: string | null;
+  sex: string | null;
+  url: string;
+}
+
+/** A trial and who a screening run would check. Free: no AI call. */
+export interface TrialPreview {
+  trial: TrialDetails;
+  to_check: ScreeningPatient[];
+  not_relevant: (ScreeningPatient & { skip_reason: string })[];
+  last_run_at: string | null;
+}
+
+export interface ScreeningResult extends ScreeningPatient {
   eligibility_verdict?: TrialMatch["eligibility_verdict"];
   match_score?: number;
   counts?: Record<CriterionStatus, number>;
@@ -302,7 +327,7 @@ export interface ScreeningResult {
 export interface ScreeningRun {
   id: string;
   trial_id: string;
-  trial: SuggestedTrial & { cancer_type: string; intervention: string };
+  trial: SuggestedTrial & { cancer_type: string; intervention: string; url?: string };
   stats: {
     patients_total: number;
     checked: number;

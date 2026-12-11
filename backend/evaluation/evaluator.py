@@ -1,12 +1,8 @@
 import json
-import os
 import re
 
-import anthropic
-
 from agents.extraction_agent import extract_oncology_data
-
-client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+from agents.llm import create_text
 
 # Fields scored with exact/fuzzy match
 CATEGORICAL_FIELDS = [
@@ -105,13 +101,8 @@ Score the prediction from 0.0 to 1.0:
 
 Respond with ONLY a number between 0.0 and 1.0."""
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=10,
-        messages=[{"role": "user", "content": prompt}],
-    )
     try:
-        return float(message.content[0].text.strip())
+        return float(create_text(system=None, prompt=prompt, max_tokens=10))
     except ValueError:
         return 0.5
 

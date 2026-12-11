@@ -1,4 +1,4 @@
-"""Shared helpers for Claude calls used by the trial-matching pipeline."""
+"""Shared helpers for every Claude call in the app (one model, one request shape)."""
 
 import json
 import os
@@ -8,11 +8,56 @@ import time
 import anthropic
 
 client = anthropic.AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+sync_client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
-# Cheap, fast model for screening and criteria parsing; stronger model for
-# per-criterion clinical judgement.
-FAST_MODEL = "claude-haiku-5-5"
-JUDGE_MODEL = "claude-sonnet-4-6"
+# One model for everything: Claude Haiku 5.5 ($0.10 / $0.50 per million input/output tokens,
+# about 30x cheaper than Sonnet 4.6). The two names stay so each call site says what it's for.
+MODEL = "claude-haiku-5-5"
+FAST_MODEL = MODEL    # screening, criteria parsing
+JUDGE_MODEL = MODEL   # per-criterion judgement, extraction, visit prep
+
+# These are structured extraction tasks, so thinking is turned off (Haiku 5.5 allows that at its
+# default effort): no thinking tokens, faster replies, same shape as the previous model's.
+# If the API ever rejects that setting, calls retry once without it and stop sending it.
+_thinking_off = True
+
+
+def _body(effort: str | None) -> dict:
+    body: dict = {}
+    if _thinking_off:
+        body["thinking"] = {"type": "disabled"}
+    if effort:
+        body["output_config"] = {"effort": effort}
+    return body
+
+
+def _thinking_rejected(e: anthropic.BadRequestError) -> bool:
+    global _thinking_off
+    if _thinking_off and "thinking" in str(getattr(e, "message", e)).lower():
+        _thinking_off = False
+        return True
+    return False
+
+
+def response_text(message) -> str:
+    """The answer text. Replies can contain thinking blocks; only text blocks carry the answer."""
+    return "".join(getattr(b, "text", "") for b in message.content if getattr(b, "type", "") == "text").strip()
+
+
+def create_text(*, system: str | None, prompt: str, max_tokens: int, effort: str | None = None) -> str:
+    """Synchronous call returning the reply text (extraction, visit prep, evaluator)."""
+    kwargs: dict = {"system": system} if system else {}
+    for _ in range(2):
+        try:
+            message = sync_client.messages.create(
+                model=MODEL, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}],
+                extra_body=_body(effort), **kwargs,
+            )
+            return response_text(message)
+        except anthropic.BadRequestError as e:
+            if not _thinking_rejected(e):
+                raise
+    raise LLMError("Claude API rejected the request")
 
 
 class LLMError(Exception):
@@ -47,20 +92,21 @@ async def call_json(
     effort: str | None = None,
 ):
     """Call Claude and parse a JSON response. Raises LLMError on refusal or bad JSON."""
-    kwargs: dict = {}
-    if effort and model == FAST_MODEL:
-        # output_config isn't a named argument in the pinned SDK version.
-        kwargs["extra_body"] = {"output_config": {"effort": effort}}
-
     start = time.monotonic()
     try:
-        message = await client.messages.create(
-            model=model,
-            max_tokens=max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": prompt}],
-            **kwargs,
-        )
+        try:
+            message = await client.messages.create(
+                model=model, max_tokens=max_tokens, system=system,
+                messages=[{"role": "user", "content": prompt}],
+                extra_body=_body(effort),  # thinking / output_config aren't named arguments in the pinned SDK
+            )
+        except anthropic.BadRequestError as e:
+            if not _thinking_rejected(e):
+                raise
+            message = await client.messages.create(
+                model=model, max_tokens=max_tokens, system=system,
+                messages=[{"role": "user", "content": prompt}], extra_body=_body(effort),
+            )
     except anthropic.RateLimitError as e:
         usage.errors.append("Claude API rate limit reached")
         raise LLMError("Claude API rate limit reached") from e
@@ -78,8 +124,7 @@ async def call_json(
     if message.stop_reason == "max_tokens":
         raise LLMError("Response was cut off (max_tokens)")
 
-    # Responses may start with a thinking block; only text blocks carry the answer.
-    raw = "".join(getattr(b, "text", "") for b in message.content if getattr(b, "type", "") == "text").strip()
+    raw = response_text(message)
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
     try:

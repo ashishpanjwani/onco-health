@@ -1,8 +1,5 @@
-import os
 
-import anthropic
-
-client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+from agents.llm import create_text
 
 SYSTEM_PROMPT = """You are a senior oncology nurse practitioner preparing pre-visit summaries for
 attending oncologists. Your summaries are concise, clinically precise, and highlight what matters
@@ -48,16 +45,9 @@ async def generate_visit_prep(extraction: dict) -> dict:
     import json
     patient_data_full = f"{patient_data}\n\nFull extracted data:\n{json.dumps(extraction, indent=2)}"
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=1500,
-        messages=[
-            {"role": "user", "content": VISIT_PREP_PROMPT.format(patient_data=patient_data_full)}
-        ],
-        system=SYSTEM_PROMPT,
+    summary_markdown = create_text(
+        system=SYSTEM_PROMPT, prompt=VISIT_PREP_PROMPT.format(patient_data=patient_data_full), max_tokens=1500,
     )
-
-    summary_markdown = message.content[0].text.strip()
 
     return {
         "summary": summary_markdown,

@@ -1,10 +1,7 @@
 import json
-import os
 import re
 
-import anthropic
-
-client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+from agents.llm import create_text
 
 # Keywords that indicate an oncology document — if none are present, reject immediately
 _ONCO_KEYWORDS = {
@@ -105,14 +102,7 @@ async def extract_oncology_data(document: str) -> dict:
 
     prompt = EXTRACTION_PROMPT.format(document=document)
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=2048,
-        messages=[{"role": "user", "content": prompt}],
-        system=SYSTEM_PROMPT,
-    )
-
-    raw = message.content[0].text.strip()
+    raw = create_text(system=SYSTEM_PROMPT, prompt=prompt, max_tokens=2048)
 
     # Strip markdown fences if model wraps output
     raw = re.sub(r"^```(?:json)?\s*", "", raw)

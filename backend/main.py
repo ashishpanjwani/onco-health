@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 # Must run before any agent imports so the API key is in env when clients are created
 load_dotenv()
 
+import re
 import time
 
 from fastapi import FastAPI, HTTPException, Depends, Request
@@ -18,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from agents.extraction_agent import extract_oncology_data
 from agents.llm import LLMError
-from agents.screening import cancer_key, fetch_trial, screen_patients
+from agents.screening import cancer_key, fetch_trial, patient_row, screen_patients, split_patients
 from agents.trial_matcher import match_trials
 from agents.trials_fetcher import DEFAULT_REGION, REGION_QUOTAS, fetch_trials_for_patient
 from agents.visit_prep_agent import generate_visit_prep
@@ -380,28 +381,52 @@ def _run_summary(run: ScreeningRun, full: bool) -> dict:
     return out
 
 
-@app.post("/api/screening/run")
-async def run_screening(req: ScreeningRequest, db: AsyncSession = Depends(get_db)):
-    trial_id = req.trial_id.strip().upper()
-    if not trial_id.startswith("NCT"):
+async def _load_trial(trial_id: str) -> dict:
+    trial_id = trial_id.strip().upper()
+    if not re.fullmatch(r"NCT\d{8}", trial_id):
         raise HTTPException(status_code=400, detail="Enter a ClinicalTrials.gov ID, e.g. NCT04035486")
     try:
-        trial = await fetch_trial(trial_id)
+        return await fetch_trial(trial_id)
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception:
         raise HTTPException(status_code=502, detail="Could not reach ClinicalTrials.gov")
 
-    rows = (await db.execute(select(Patient))).scalars().all()
-    patients = [{"id": str(p.id), "label": p.label, "display_name": p.display_name, "source": p.source,
-                 "document": p.document, "extraction": p.extraction} for p in rows]
+
+async def _all_patients(db: AsyncSession) -> list[dict]:
+    rows = (await db.execute(select(Patient).order_by(Patient.created_at.desc()))).scalars().all()
+    return [{"id": str(p.id), "label": p.label, "display_name": p.display_name, "source": p.source,
+             "document": p.document, "extraction": p.extraction} for p in rows]
+
+
+@app.get("/api/screening/trials/{trial_id}")
+async def preview_trial(trial_id: str, db: AsyncSession = Depends(get_db)):
+    """A trial's details and which patients a screening run would check. No AI call, so it costs nothing."""
+    trial = await _load_trial(trial_id)
+    to_check, skipped = split_patients(trial, await _all_patients(db))
+    last = (await db.execute(
+        select(ScreeningRun).where(ScreeningRun.trial_id == trial["trial_id"]).order_by(ScreeningRun.created_at.desc()).limit(1)
+    )).scalar_one_or_none()
+    return {
+        "trial": trial,
+        "to_check": [patient_row(p) for p in to_check],
+        "not_relevant": skipped,
+        "last_run_at": last.created_at.isoformat() if last else None,
+    }
+
+
+@app.post("/api/screening/run")
+async def run_screening(req: ScreeningRequest, db: AsyncSession = Depends(get_db)):
+    trial = await _load_trial(req.trial_id)
+    trial_id = trial["trial_id"]
+    patients = await _all_patients(db)
     try:
         outcome = await screen_patients(trial, patients)
     except LLMError as e:
         raise HTTPException(status_code=502, detail=str(e))
 
     trial_info = {k: trial.get(k) for k in ("trial_id", "title", "phase", "status", "cancer_type", "intervention",
-                                            "us_sites", "india_sites", "total_sites")}
+                                            "us_sites", "india_sites", "total_sites", "url")}
     run = ScreeningRun(trial_id=trial_id, trial=trial_info, results=outcome["results"], stats=outcome["stats"])
     db.add(run)
     await db.commit()

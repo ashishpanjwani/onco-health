@@ -102,7 +102,7 @@ Clinical document (free text)
           └──► Evaluator        (vs. ground truth) ──► accuracy report
 ```
 
-Each agent is a single Claude API call (model `claude-sonnet-4-6`) with a carefully designed prompt. There is no vector database: Claude reasons over the trial eligibility text directly.
+Each agent is a single Claude API call (model `claude-haiku-5-5`, chosen for cost: about 30x cheaper than Sonnet 4.6) with a carefully designed prompt. There is no vector database: Claude reasons over the trial eligibility text directly.
 
 | Part | Technology | Hosted on |
 |---|---|---|

@@ -152,6 +152,7 @@ onco-health/
 
 | Method | Path | What it does |
 |--------|------|--------------|
+| `GET` | `/api/screening/trials/:trial_id` | Trial details (summary, eligibility text, age/sex, sites) plus which patients a run would check, each with a one-line clinical summary, and which are not relevant and why. No AI call. |
 | `GET` | `/api/screening/suggested-trials?region=` | Recruiting trials for the cancer types present in the patient list, grouped by cancer type (cached 1h). |
 | `POST` | `/api/screening/run` | Body `{trial_id}` (NCT number). Fetches the trial, splits its criteria (cached), skips patients with a different cancer type or failing age/sex, checks every remaining patient criterion by criterion, ranks them and saves a `ScreeningRun`. |
 | `GET` | `/api/screening/runs` | Latest run per trial. |
@@ -174,7 +175,7 @@ Used by both `/api/match-trials` and `PATCH /api/patients/:id/trials`. Attempts 
 
 ### AI Agents
 
-All agents use `claude-sonnet-4-6`. Each agent is a single Python module with one async function as its public interface.
+All agents use `claude-haiku-5-5` through the shared helpers in `agents/llm.py`. Each agent is a single Python module with one function as its public interface.
 
 ---
 
@@ -237,13 +238,13 @@ fetched trials
   ├─ A. Pre-filter (Python)              drop on age / sex mismatch; missing data never excludes
   ├─ B. Quick screen (Haiku, 1 call)     → 8 most relevant trials (skipped if ≤ 8)
   ├─ C. Split criteria (Haiku, cached)   eligibility text → [{id, type, category, text}], ≤ 25 per trial
-  ├─ D. Check each criterion (Sonnet, 1 call per trial, in parallel)
+  ├─ D. Check each criterion (Haiku, 1 call per trial, in parallel)
   │                                      → satisfied / violated / unknown + exact quote + to-confirm action
   ├─ E. Verify evidence (Python)         quote must appear in the patient's document, else dropped
   └─ F. Score + rank (Python)            verdict, score, top 5
 ```
 
-**Models (`agents/llm.py`):** `claude-haiku-5-5` (effort `low`) for screening and criteria splitting; `claude-sonnet-4-6` for per-criterion judgement. All calls use `AsyncAnthropic`. API errors, refusals and truncated output become `LLMError`; a failing trial is skipped rather than failing the whole run.
+**Models (`agents/llm.py`):** every call in the app uses `claude-haiku-5-5` ($0.10 / $0.50 per million input/output tokens, about 30x cheaper than the `claude-sonnet-4-6` used before). Thinking is turned off (these are structured extraction tasks); if the API ever rejects that setting, the call retries once without it. Screening and criteria splitting also use effort `low`. Replies are read from text blocks only, so a thinking block can never be mistaken for the answer. API errors, refusals and truncated output become `LLMError`; a failing trial is skipped rather than failing the whole run.
 
 **Criteria cache (`trial_criteria` table):** criteria are split once per trial and stored with a hash of the eligibility text; a changed text is re-parsed. The table is created on startup if missing. Cache read/write failures never fail matching.
 
@@ -272,7 +273,7 @@ The reverse direction of the Trial Matcher: one trial against every patient, the
 1. **Fetch the trial** from ClinicalTrials.gov by NCT number.
 2. **Split its criteria** with the same parser and `trial_criteria` cache as the matcher.
 3. **Skip without an AI call** patients whose cancer type the trial doesn't cover (`trial_fits_cancer`, keyword patterns per cancer type; pan-tumor trials fit everyone) or who fail the structured age/sex limits. Each skipped patient gets a `skip_reason`.
-4. **Check each remaining patient** with the matcher's `judge` + `build_match` (Sonnet, concurrency 8), so verdicts, scores, evidence quotes and to-confirm lists mean exactly the same as in per-patient matching.
+4. **Check each remaining patient** with the matcher's `judge` + `build_match` (Haiku, concurrency 8), so verdicts, scores, evidence quotes and to-confirm lists mean exactly the same as in per-patient matching.
 5. **Rank** by verdict, then score, and save the run with its stats (checked, skipped, verdict counts, evidence verification rate, seconds, tokens).
 
 #### 4. Visit Prep Agent — `agents/visit_prep_agent.py`
@@ -437,7 +438,10 @@ Each links to the other: every trial card has "Screen all patients for this tria
 
 **`/screening` — Trial Screening (`app/screening/`)**
 - Server `page.tsx` reads `?trial=` and passes it to the client `ScreeningView.tsx`, which opens that trial's latest run.
-- Pick a suggested trial (grouped by the cancer types on record, US/India filter) or enter an NCT number → ranked candidates with verdict, counts, rationale, to-confirm list and expandable criteria. Skipped patients are listed with their reason.
+- **1. Choose a trial**: a suggested trial (grouped by the cancer types on record, US/India filter), a recent screening, or any NCT number via *Look up*.
+- **2. See it before screening** (`GET /api/screening/trials/:id`, free): the trial (conditions, treatment, age/sex, sites; summary and eligibility text on demand) and the patients it applies to, each with a one-line summary (age, sex, key biomarkers, ECOG) and a link to their record; the rest are listed as not relevant with the reason.
+- **3. Screen N patients** runs the criterion-by-criterion check → ranked candidates with verdict, counts, rationale, to-confirm list and expandable criteria. A trial with a saved run opens straight to its results.
+- Selecting a trial updates the URL (`?trial=`), so returning from a patient record comes back to the same trial.
 
 **`/analyze` — Quick Analysis (`app/analyze/`)**
 - Try any document without saving: paste (or load a sample) → **Analyze document** → tabs **Extracted Data**, **Matching Trials**, **Visit Prep**, the same outputs a saved patient gets.
@@ -536,7 +540,7 @@ Frontend updates local state, tab shows results
 | Backend | Fly.io | Always-on machine (not scaled to zero). Single machine in `iad` region. |
 | Frontend | Vercel | Auto-deploys on push to `main`. `NEXT_PUBLIC_API_URL` env var points to Fly.io URL. |
 | Database | Supabase | Free tier PostgreSQL. Connection via PgBouncer pooler to handle idle connection drops. |
-| AI | Anthropic API | `claude-sonnet-4-6` for all agents. API key in Fly.io secrets + local `.env`. |
+| AI | Anthropic API | `claude-haiku-5-5` for all agents. API key in Render environment variables + local `.env`. |
 | Trial data | ClinicalTrials.gov | v2 API, no auth required. Called at query time (not cached). |
 
 **Environment variables:**

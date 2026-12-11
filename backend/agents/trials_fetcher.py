@@ -59,6 +59,7 @@ def _normalize(study: dict) -> dict:
     eligibility = proto.get("eligibilityModule", {})
     conditions = proto.get("conditionsModule", {})
     arms = proto.get("armsInterventionsModule", {})
+    description = proto.get("descriptionModule", {})
     locations = proto.get("contactsLocationsModule", {}).get("locations", [])
 
     phases = design.get("phases", [])
@@ -86,4 +87,6 @@ def _normalize(study: dict) -> dict:
         "india_sites": site_counts.get("India", 0),
         "total_sites": sum(site_counts.values()),
         "status": status.get("overallStatus", "").replace("_", " ").title(),
+        "brief_summary": description.get("briefSummary", ""),
+        "url": f"https://clinicaltrials.gov/study/{ident.get('nctId', '')}",
     }

@@ -58,6 +58,51 @@ async def fetch_trial(trial_id: str) -> dict:
     return _normalize(resp.json())
 
 
+ACTIONABLE = ("mutat", "positive", "msi-high", "amplified", "pathogenic", "rearrang", "fusion")
+
+
+def patient_brief(extraction: dict) -> str:
+    """One line a coordinator can scan: '68 F · Stage IVB · EGFR exon 19 deletion, PD-L1 positive · ECOG 1'."""
+    ex = extraction or {}
+    info = ex.get("patient_info") or {}
+    sex = (info.get("gender") or "")[:1].upper()
+    parts = [" ".join(str(x) for x in (info.get("age"), sex) if x)]
+    stage = (ex.get("staging") or {}).get("overall_stage")
+    if stage:
+        parts.append(stage if stage.lower().startswith("stage") else f"Stage {stage}")
+    markers = []
+    for b in ex.get("biomarkers") or []:
+        status = (b.get("status") or "").lower()
+        if any(w in status for w in ACTIONABLE) and "negative" not in status:
+            markers.append(f"{b.get('name')} {b.get('variant') or b.get('status')}".strip())
+    if markers:
+        parts.append(", ".join(markers[:3]))
+    ecog = (ex.get("performance_status") or {}).get("score")
+    if ecog is not None:
+        parts.append(f"ECOG {ecog}")
+    return " · ".join(p for p in parts if p)
+
+
+def patient_row(p: dict) -> dict:
+    return {"patient_id": p["id"], "label": p["label"], "display_name": p.get("display_name"),
+            "source": p.get("source"), "brief": patient_brief(p.get("extraction"))}
+
+
+def split_patients(trial: dict, patients: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Which patients get the criterion-by-criterion check, and which are skipped (with why). No AI call."""
+    skipped, to_check = [], []
+    for p in patients:
+        ex = p["extraction"] or {}
+        cancer_type = ex.get("diagnosis", {}).get("primary_cancer_type", "")
+        if not trial_fits_cancer(trial, cancer_type):
+            skipped.append(patient_row(p) | {"skip_reason": f"Different cancer type ({cancer_type or 'unknown'})"})
+        elif not prefilter([trial], ex):
+            skipped.append(patient_row(p) | {"skip_reason": "Outside the trial's age or sex range"})
+        else:
+            to_check.append(p)
+    return to_check, skipped
+
+
 async def screen_patients(trial: dict, patients: list[dict]) -> dict:
     """patients: [{id, label, display_name, source, document, extraction}]"""
     started = time.monotonic()
@@ -70,19 +115,8 @@ async def screen_patients(trial: dict, patients: list[dict]) -> dict:
         cause = f" ({usage.errors[-1]})" if usage.errors else ""
         raise LLMError(f"Could not read this trial's eligibility criteria{cause}")
 
-    def base(p):
-        return {"patient_id": p["id"], "label": p["label"], "display_name": p.get("display_name"), "source": p.get("source")}
-
-    skipped, to_check = [], []
-    for p in patients:
-        ex = p["extraction"] or {}
-        cancer_type = ex.get("diagnosis", {}).get("primary_cancer_type", "")
-        if not trial_fits_cancer(trial, cancer_type):
-            skipped.append(base(p) | {"skip_reason": f"Different cancer type ({cancer_type or 'unknown'})"})
-        elif not prefilter([trial], ex):
-            skipped.append(base(p) | {"skip_reason": "Outside the trial's age or sex range"})
-        else:
-            to_check.append(p)
+    base = patient_row
+    to_check, skipped = split_patients(trial, patients)
 
     async def check(p):
         ex = p["extraction"]

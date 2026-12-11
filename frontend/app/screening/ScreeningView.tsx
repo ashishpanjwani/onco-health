@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, ScanSearch, ChevronDown, ChevronUp, ExternalLink, Database } from "lucide-react";
-import { api, Region, ScreeningResult, ScreeningRun, SuggestedTrialGroup } from "@/lib/api";
+import { Loader2, ScanSearch, ChevronDown, ChevronUp, ExternalLink, Search, Users, FileText } from "lucide-react";
+import {
+  api, Region, ScreeningPatient, ScreeningResult, ScreeningRun, SuggestedTrialGroup, TrialPreview,
+} from "@/lib/api";
 import {
   CriteriaCounts, CriteriaList, EligibilityBadge, RegionPicker, SiteBadges, ToConfirm,
 } from "@/components/TrialMatchCard";
@@ -12,31 +14,51 @@ import { SourceBadge } from "@/components/SourceBadge";
 
 const CANCER_LABELS = { lung: "Lung", breast: "Breast", colorectal: "Colorectal" } as const;
 
-// ── Candidate row ──────────────────────────────────────────────────────────────
+const errorText = (e: unknown, fallback: string) =>
+  e instanceof Error ? e.message.replace(/^API error \d+: /, "") : fallback;
+
+// ── A patient, as every list on this page shows them ───────────────────────────
+
+function PatientLine({ p, right }: { p: ScreeningPatient; right?: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 min-w-0">
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-slate-800 truncate">{p.display_name || p.label}</span>
+          <SourceBadge source={p.source} />
+        </div>
+        <p className="text-[11px] text-slate-500 truncate">
+          {p.display_name && <>{p.label}{p.brief ? " · " : ""}</>}
+          {p.brief?.replace(/ · Stage [^·]+/, "")}
+        </p>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+const recordLink = (id: string) => (
+  <Link href={`/patients/${id}`} className="text-[11px] text-blue-600 hover:underline shrink-0">View record</Link>
+);
+
+// ── Candidate row (after screening) ────────────────────────────────────────────
 
 function CandidateRow({ r }: { r: ScreeningResult }) {
   const [open, setOpen] = useState(false);
-  const name = r.display_name || r.label;
   const pct = Math.round((r.match_score ?? 0) * 100);
   return (
     <div className="rounded-xl border border-slate-200 bg-white">
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 px-4 py-3 text-left">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-slate-800 truncate">{name}</span>
-            <SourceBadge source={r.source} />
-          </div>
-          {r.display_name && <p className="text-[11px] text-slate-400">{r.label}</p>}
-        </div>
-        {r.counts && <div className="hidden sm:block"><CriteriaCounts counts={r.counts} compact /></div>}
+        <div className="flex-1 min-w-0"><PatientLine p={r} /></div>
+        {r.counts && <div className="hidden md:block"><CriteriaCounts counts={r.counts} compact /></div>}
         <span className="text-[11px] text-slate-400 w-9 text-right">{pct}%</span>
         {r.eligibility_verdict && <EligibilityBadge verdict={r.eligibility_verdict} />}
         {open ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
       </button>
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-slate-100 pt-3">
+          {r.counts && <CriteriaCounts counts={r.counts} />}
           {r.match_rationale && <p className="text-xs text-slate-600">{r.match_rationale}</p>}
-          {r.counts && <div className="sm:hidden"><CriteriaCounts counts={r.counts} /></div>}
           <ToConfirm items={r.to_confirm} />
           {r.criteria && (
             <>
@@ -53,6 +75,69 @@ function CandidateRow({ r }: { r: ScreeningResult }) {
   );
 }
 
+// ── Trial details ──────────────────────────────────────────────────────────────
+
+function TrialHeader({ preview }: { preview: TrialPreview }) {
+  const t = preview.trial;
+  const [about, setAbout] = useState(false);
+  const age = [t.minimum_age, t.maximum_age].every((x) => !x) ? null
+    : t.maximum_age ? `${t.minimum_age ?? "any age"} to ${t.maximum_age}` : `${t.minimum_age} and older`;
+  const sex = t.sex && t.sex !== "ALL" ? t.sex.toLowerCase() : null;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+        <a href={t.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-mono text-xs text-blue-600 hover:underline">
+          {t.trial_id} <ExternalLink className="w-3 h-3" />
+        </a>
+        <span className="text-[11px] text-slate-400">· {t.phase} · {t.status}</span>
+        <SiteBadges us={t.us_sites} india={t.india_sites} />
+      </div>
+      <h2 className="text-sm font-semibold text-slate-800 leading-snug">{t.title}</h2>
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+        {t.cancer_type && <><dt className="text-slate-400">Conditions</dt><dd className="text-slate-700">{t.cancer_type}</dd></>}
+        {t.intervention && <><dt className="text-slate-400">Treatment</dt><dd className="text-slate-700">{t.intervention}</dd></>}
+        {(age || sex) && <><dt className="text-slate-400">Who</dt><dd className="text-slate-700">{[age, sex].filter(Boolean).join(", ")}</dd></>}
+      </dl>
+      <button onClick={() => setAbout(!about)} className="mt-3 flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium">
+        {about ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        {about ? "Hide" : "Show"} trial summary and eligibility criteria
+      </button>
+      {about && (
+        <div className="mt-2 space-y-3">
+          {t.brief_summary && <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">{t.brief_summary}</p>}
+          {t.eligibility_criteria && (
+            <div>
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Eligibility criteria (ClinicalTrials.gov)</p>
+              <pre className="text-[11px] text-slate-600 whitespace-pre-wrap font-sans leading-relaxed max-h-80 overflow-y-auto bg-slate-50 rounded-lg p-3">
+                {t.eligibility_criteria}
+              </pre>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NotRelevant({ items }: { items: { display_name: string | null; label: string; skip_reason?: string; error?: string }[] }) {
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)} className="text-xs text-slate-500 hover:text-slate-700">
+        {open ? "Hide" : "Show"} {items.length} patient{items.length === 1 ? "" : "s"} not screened for this trial
+      </button>
+      {open && (
+        <ul className="mt-2 space-y-1">
+          {items.map((r, i) => (
+            <li key={i} className="text-xs text-slate-500">{r.display_name || r.label}: {r.skip_reason || r.error}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // ── Page ───────────────────────────────────────────────────────────────────────
 
 /** Trial Screening: one trial against every patient on record (the trial coordinator's direction). */
@@ -61,11 +146,14 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
   const [groups, setGroups] = useState<SuggestedTrialGroup[] | null>(null);
   const [loadingTrials, setLoadingTrials] = useState(true);
   const [pastRuns, setPastRuns] = useState<ScreeningRun[]>([]);
-  const [trialId, setTrialId] = useState("");
+  const [lookup, setLookup] = useState("");
+
+  const [selected, setSelected] = useState<string | null>(null);
+  const [preview, setPreview] = useState<TrialPreview | null>(null);
   const [run, setRun] = useState<ScreeningRun | null>(null);
+  const [loadingTrial, setLoadingTrial] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showSkipped, setShowSkipped] = useState(false);
 
   useEffect(() => {
     setLoadingTrials(true);
@@ -76,33 +164,47 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
     api.listScreeningRuns().then(setPastRuns).catch(() => {});
   }, []);
 
-  // Arriving from a patient's Matching Trials ("Screen all patients for this trial"): open that trial.
-  useEffect(() => {
-    if (initialTrial) openTrial(initialTrial);
-  }, [initialTrial]);
-
-  const openTrial = async (id: string) => {
-    setTrialId(id);
+  // Selecting a trial shows its details and who it applies to (free). Screening is a separate, explicit step.
+  const selectTrial = async (raw: string) => {
+    const id = raw.trim().toUpperCase();
+    if (!/^NCT\d{8}$/.test(id)) {
+      setError("Enter a ClinicalTrials.gov ID: NCT followed by 8 digits, e.g. NCT04035486.");
+      return;
+    }
+    setSelected(id);
     setError(null);
+    setPreview(null);
     setRun(null);
+    setLoadingTrial(true);
+    window.history.replaceState(null, "", `/screening?trial=${id}`); // so Back from a patient record returns here
     try {
-      setRun(await api.getScreeningRun(id));
-    } catch {
-      // no saved run yet: the user can start one
+      const [p, saved] = await Promise.all([
+        api.previewTrial(id),
+        api.getScreeningRun(id).catch(() => null),
+      ]);
+      setPreview(p);
+      setRun(saved);
+    } catch (e: unknown) {
+      setError(errorText(e, "Could not load this trial."));
+    } finally {
+      setLoadingTrial(false);
     }
   };
 
+  // Arriving with ?trial= (e.g. "Screen all patients for this trial" from a patient's Matching Trials).
+  useEffect(() => {
+    if (initialTrial) selectTrial(initialTrial);
+  }, [initialTrial]);
+
   const screen = async () => {
-    const id = trialId.trim().toUpperCase();
-    if (!id) return;
+    if (!selected) return;
     setRunning(true);
     setError(null);
     try {
-      const result = await api.runScreening(id);
-      setRun(result);
+      setRun(await api.runScreening(selected));
       api.listScreeningRuns().then(setPastRuns).catch(() => {});
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message.replace(/^API error \d+: /, "") : "Screening failed.");
+      setError(errorText(e, "Screening failed."));
     } finally {
       setRunning(false);
     }
@@ -111,60 +213,21 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
   const results = run?.results ?? [];
   const checked = results.filter((r) => r.eligibility_verdict);
   const skipped = results.filter((r) => r.skip_reason || r.error);
-  const ranRecently = pastRuns.find((r) => r.trial_id === run?.trial_id);
+  const nToCheck = preview?.to_check.length ?? 0;
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
       <PageHeader
         title="Trial Screening"
-        description={<>Find which of your patients may qualify for a trial. Pick an open trial and every relevant patient is checked against its eligibility criteria, one criterion at a time. To go the other way, open a patient and use <span className="font-medium text-slate-600">Matching Trials</span>.</>}
+        description={<>Find which of your patients may qualify for a trial. Pick a trial to see who it applies to, then screen them: each patient is checked against every eligibility criterion. To go the other way, open a patient and use <span className="font-medium text-slate-600">Matching Trials</span>.</>}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6">
-        {/* Left: trial picker */}
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
+        {/* ── Left: choose a trial ── */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Screen a trial by NCT number</p>
-            <div className="flex gap-2">
-              <input
-                value={trialId}
-                onChange={(e) => setTrialId(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && screen()}
-                placeholder="NCT number, e.g. NCT04035486"
-                className="flex-1 min-w-0 text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300 font-mono"
-              />
-              <button
-                onClick={screen}
-                disabled={running || !trialId.trim()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50"
-              >
-                {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <ScanSearch className="w-4 h-4" />}
-                Screen
-              </button>
-            </div>
-            {error && <p className="text-xs text-red-600">{error}</p>}
-          </div>
-
-          {pastRuns.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Recent screenings</p>
-              <ul className="space-y-1">
-                {pastRuns.slice(0, 6).map((r) => (
-                  <li key={r.id}>
-                    <button onClick={() => openTrial(r.trial_id)} className="w-full text-left text-xs hover:bg-slate-50 rounded px-1.5 py-1">
-                      <span className="font-mono text-blue-600">{r.trial_id}</span>
-                      <span className="text-slate-500"> · {r.stats.verdicts["Likely Eligible"]} likely, {r.stats.verdicts["Potentially Eligible"]} potential</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between mb-3 gap-2">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Open trials for your patients</p>
-            </div>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">1. Choose a trial</p>
+            <p className="text-[11px] text-slate-400 mb-3">Recruiting trials for the cancer types among your patients.</p>
             <div className="mb-3"><RegionPicker value={region} onChange={setRegion} /></div>
             {loadingTrials ? (
               <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>
@@ -173,19 +236,20 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
                 No patients with lung, breast or colorectal cancer yet. Use Sync from EHR on the Patients page first.
               </p>
             ) : (
-              <div className="space-y-4 max-h-[560px] overflow-y-auto pr-1">
+              <div className="space-y-4 max-h-[520px] overflow-y-auto pr-1">
                 {groups.map((g) => (
                   <div key={g.cancer}>
                     <p className="text-xs font-semibold text-slate-700 mb-1">
-                      {CANCER_LABELS[g.cancer]} cancer <span className="font-normal text-slate-400">· {g.patients} patients</span>
+                      {CANCER_LABELS[g.cancer]} cancer trials
+                      <span className="font-normal text-slate-400"> · {g.patients} of your patients have {CANCER_LABELS[g.cancer].toLowerCase()} cancer</span>
                     </p>
                     <ul className="space-y-1">
                       {g.trials.map((t) => (
                         <li key={t.trial_id}>
                           <button
-                            onClick={() => openTrial(t.trial_id)}
+                            onClick={() => selectTrial(t.trial_id)}
                             className={`w-full text-left rounded-lg px-2 py-1.5 transition-colors ${
-                              trialId === t.trial_id ? "bg-blue-50 ring-1 ring-blue-200" : "hover:bg-slate-50"
+                              selected === t.trial_id ? "bg-blue-50 ring-1 ring-blue-200" : "hover:bg-slate-50"
                             }`}
                           >
                             <p className="text-xs text-slate-700 line-clamp-2">{t.title}</p>
@@ -203,78 +267,135 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
               </div>
             )}
           </div>
-        </div>
 
-        {/* Right: results */}
-        <div>
-          {running && (
-            <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-500 text-sm">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-              <p>Checking every eligible patient criterion by criterion (1–2 min)…</p>
+          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Or look up any trial</p>
+            <div className="flex gap-2">
+              <input
+                value={lookup}
+                onChange={(e) => setLookup(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && selectTrial(lookup)}
+                placeholder="NCT number, e.g. NCT04035486"
+                className="flex-1 min-w-0 text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300 font-mono"
+              />
+              <button
+                onClick={() => selectTrial(lookup)}
+                disabled={!lookup.trim()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 disabled:opacity-50"
+              >
+                <Search className="w-4 h-4" /> Look up
+              </button>
+            </div>
+          </div>
+
+          {pastRuns.length > 0 && (
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Recent screenings</p>
+              <ul className="space-y-1">
+                {pastRuns.slice(0, 6).map((r) => (
+                  <li key={r.id}>
+                    <button onClick={() => selectTrial(r.trial_id)} className="w-full text-left text-xs hover:bg-slate-50 rounded px-1.5 py-1">
+                      <span className="font-mono text-blue-600">{r.trial_id}</span>
+                      <span className="text-slate-500"> · {r.stats.verdicts["Likely Eligible"]} likely, {r.stats.verdicts["Potentially Eligible"]} potentially eligible</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
+        </div>
 
-          {!running && !run && (
-            <div className="flex flex-col items-center justify-center py-24 gap-3 text-center">
-              <Database className="w-8 h-8 text-slate-300" />
+        {/* ── Right: the chosen trial and its patients ── */}
+        <div className="min-w-0 space-y-4">
+          {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
+
+          {!selected && !error && (
+            <div className="flex flex-col items-center justify-center py-24 gap-3 text-center border-2 border-dashed border-slate-200 rounded-xl">
+              <ScanSearch className="w-8 h-8 text-slate-300" />
               <p className="text-sm text-slate-500 max-w-sm">
-                {trialId
-                  ? <>No screening for <span className="font-mono">{trialId}</span> yet. Click <span className="font-semibold">Screen</span> to check all patients.</>
-                  : "Pick a trial on the left, or enter an NCT number, to find eligible patients."}
+                Choose a trial on the left. You&apos;ll see the trial and which of your patients it applies to before anything is screened.
               </p>
             </div>
           )}
 
-          {!running && run && (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                  <a href={`https://clinicaltrials.gov/study/${run.trial_id}`} target="_blank" rel="noreferrer"
-                     className="inline-flex items-center gap-0.5 font-mono text-xs text-blue-600 hover:underline">
-                    {run.trial_id} <ExternalLink className="w-3 h-3" />
-                  </a>
-                  <span className="text-[11px] text-slate-400">· {run.trial.phase} · {run.trial.status}</span>
-                  <SiteBadges us={run.trial.us_sites} india={run.trial.india_sites} />
-                </div>
-                <h2 className="text-sm font-semibold text-slate-800">{run.trial.title}</h2>
-                <div className="flex flex-wrap gap-4 mt-3 text-xs">
-                  <span className="text-green-700 font-semibold">{run.stats.verdicts["Likely Eligible"]} likely eligible</span>
-                  <span className="text-yellow-700 font-semibold">{run.stats.verdicts["Potentially Eligible"]} potentially eligible</span>
-                  <span className="text-red-700">{run.stats.verdicts["Likely Ineligible"]} likely ineligible</span>
-                  <span className="text-slate-400">{run.stats.skipped} not relevant</span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-2">
-                  {run.stats.checked} patients × {run.stats.criteria_per_patient} criteria checked
-                  {run.stats.evidence_verified_rate !== null && ` · ${Math.round(run.stats.evidence_verified_rate * 100)}% of evidence quotes verified`}
-                  {` · ${run.stats.seconds}s · screened ${new Date(run.created_at).toLocaleString()}`}
-                </p>
-                {ranRecently && (
-                  <button onClick={screen} className="mt-2 text-xs text-blue-600 hover:underline">Re-screen with latest records</button>
-                )}
-              </div>
+          {loadingTrial && (
+            <div className="flex items-center justify-center py-24 text-slate-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
+          )}
 
-              <div className="space-y-2">
-                {checked.map((r) => <CandidateRow key={r.patient_id} r={r} />)}
-                {checked.length === 0 && <p className="text-sm text-slate-500">No patients on record fit this trial&apos;s cancer type.</p>}
-              </div>
+          {preview && !loadingTrial && (
+            <>
+              <TrialHeader preview={preview} />
 
-              {skipped.length > 0 && (
-                <div>
-                  <button onClick={() => setShowSkipped(!showSkipped)} className="text-xs text-slate-500 hover:text-slate-700">
-                    {showSkipped ? "Hide" : "Show"} {skipped.length} patients not screened
-                  </button>
-                  {showSkipped && (
-                    <ul className="mt-2 space-y-1">
-                      {skipped.map((r) => (
-                        <li key={r.patient_id} className="text-xs text-slate-500">
-                          {r.display_name || r.label} — {r.skip_reason || r.error}
-                        </li>
+              {running ? (
+                <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-500 text-sm">
+                  <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                  <p>Checking {nToCheck} patient{nToCheck === 1 ? "" : "s"} against every criterion (1–2 min)…</p>
+                </div>
+              ) : run ? (
+                /* ── Results ── */
+                <div className="space-y-3">
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Screening results</p>
+                      <button onClick={screen} className="text-xs text-blue-600 hover:underline">Screen again with latest records</button>
+                    </div>
+                    <div className="flex flex-wrap gap-4 mt-2 text-xs">
+                      <span className="text-green-700 font-semibold">{run.stats.verdicts["Likely Eligible"]} likely eligible</span>
+                      <span className="text-yellow-700 font-semibold">{run.stats.verdicts["Potentially Eligible"]} potentially eligible</span>
+                      <span className="text-red-700">{run.stats.verdicts["Likely Ineligible"]} likely ineligible</span>
+                      <span className="text-slate-400">{run.stats.skipped} not screened</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-2">
+                      {run.stats.checked} patients × {run.stats.criteria_per_patient} criteria checked
+                      {run.stats.evidence_verified_rate !== null && ` · ${Math.round(run.stats.evidence_verified_rate * 100)}% of evidence quotes verified`}
+                      {` · ${run.stats.seconds}s · screened ${new Date(run.created_at).toLocaleString()}`}
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    {checked.map((r) => <CandidateRow key={r.patient_id} r={r} />)}
+                    {checked.length === 0 && <p className="text-sm text-slate-500">None of your patients fit this trial&apos;s cancer type.</p>}
+                  </div>
+                  <NotRelevant items={skipped} />
+                </div>
+              ) : (
+                /* ── Before screening: who it applies to ── */
+                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5" /> 2. Patients this trial applies to
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Matched on cancer type, age and sex. Screening checks each of them against every eligibility criterion.
+                      </p>
+                    </div>
+                    <button
+                      onClick={screen}
+                      disabled={nToCheck === 0}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 shrink-0"
+                    >
+                      <ScanSearch className="w-4 h-4" /> Screen {nToCheck} patient{nToCheck === 1 ? "" : "s"}
+                    </button>
+                  </div>
+                  {nToCheck === 0 ? (
+                    <p className="text-sm text-slate-500">None of your patients fit this trial&apos;s cancer type, age or sex.</p>
+                  ) : (
+                    <ul className="divide-y divide-slate-100">
+                      {preview.to_check.map((p) => (
+                        <li key={p.patient_id} className="py-2"><PatientLine p={p} right={recordLink(p.patient_id)} /></li>
                       ))}
                     </ul>
                   )}
+                  <NotRelevant items={preview.not_relevant} />
                 </div>
               )}
-            </div>
+            </>
+          )}
+
+          {preview && !loadingTrial && !run && !running && (
+            <p className="text-[11px] text-slate-400 flex items-center gap-1">
+              <FileText className="w-3 h-3" /> Evidence for every criterion is quoted from each patient&apos;s Source Record.
+            </p>
           )}
         </div>
       </div>
