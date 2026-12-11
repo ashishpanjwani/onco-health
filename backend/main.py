@@ -556,6 +556,8 @@ class WatchRequest(BaseModel):
 async def watch_trial(req: WatchRequest, background: BackgroundTasks, db: AsyncSession = Depends(get_db)):
     """Start monitoring a trial. Its relevant patients are screened right away (only new or changed ones cost a call)."""
     trial = await _load_trial(req.trial_id)
+    if trial.get("status") not in monitoring.OPEN_STATUSES:
+        raise HTTPException(status_code=400, detail=f"This trial isn't recruiting ({trial.get('status')}), so there is nothing to watch")
     w = await db.get(WatchedTrial, trial["trial_id"])
     if w:
         w.active, w.trial = True, trial

@@ -17,6 +17,7 @@ import { candidatesChanged, invalidate, isCached, keys, load, setCached, useCach
 
 const CANCER_LABELS = { lung: "Lung", breast: "Breast", colorectal: "Colorectal" } as const;
 const REGIONS: Region[] = ["us_india", "us", "india"];
+const OPEN_STATUSES = ["Recruiting", "Not Yet Recruiting", "Enrolling By Invitation"];
 
 // Remembered across navigation (module memory), so leaving and coming back restores the same view.
 let lastRegion: Region = "us_india";
@@ -102,6 +103,9 @@ function TrialHeader({ preview, onToggleWatch, watchBusy }: {
         </a>
         <span className="text-[11px] text-slate-400">· {t.phase} · {t.status}</span>
         <SiteBadges us={t.us_sites} india={t.india_sites} />
+        {!OPEN_STATUSES.includes(t.status) && !preview.watched ? (
+          <span className="ml-auto text-[11px] text-slate-400" title="Only recruiting trials can be watched">Not recruiting</span>
+        ) : (
         <button
           onClick={onToggleWatch}
           disabled={watchBusy}
@@ -115,6 +119,7 @@ function TrialHeader({ preview, onToggleWatch, watchBusy }: {
           {watchBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : preview.watched ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
           {preview.watched ? "Watching" : "Watch this trial"}
         </button>
+        )}
       </div>
       <h2 className="text-sm font-semibold text-slate-800 leading-snug">{t.title}</h2>
       {preview.watched && (
