@@ -330,7 +330,7 @@ CREATE TABLE patients (
 Columns added later (created on startup with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, so existing rows are untouched):
 
 ```sql
-  source        TEXT NOT NULL DEFAULT 'document',  -- 'document' (pasted) | 'ehr' (FHIR import)
+  source        TEXT NOT NULL DEFAULT 'document',  -- 'document' (pasted) | 'fhir' (EHR import) | 'pdf'
   external_id   TEXT UNIQUE,                       -- 'fhir:<Patient.id>' for imported patients
   display_name  TEXT                               -- patient name from the EHR record
 ```
