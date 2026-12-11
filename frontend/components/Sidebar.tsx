@@ -2,22 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, FileSearch, Activity, ScanSearch, type LucideIcon } from "lucide-react";
+import { Users, FileSearch, Activity, ScanSearch, ClipboardCheck, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { api, AlertList, CandidateList } from "@/lib/api";
+import { keys, useCached } from "@/lib/cache";
 
-type NavItem = { href: string; label: string; hint: string; icon: LucideIcon; match: (path: string) => boolean };
+type NavItem = { href: string; label: string; hint: string; icon: LucideIcon; match: (path: string) => boolean; badge?: "candidates" | "alerts" };
 
 // Two directions, named for what they answer:
 //   Patients → a patient → Matching Trials   ("which trials fit this patient?")
 //   Trial Screening                          ("which patients fit this trial?")
+//   Candidates                               ("where does each flagged patient stand?")
 const NAV: { section: string; items: NavItem[] }[] = [
   {
     section: "Workspace",
     items: [
       { href: "/", label: "Patients", hint: "Records and their matching trials", icon: Users,
         match: (p) => p === "/" || p.startsWith("/patients") },
-      { href: "/screening", label: "Trial Screening", hint: "Find patients for a trial", icon: ScanSearch,
-        match: (p) => p.startsWith("/screening") },
+      { href: "/screening", label: "Trial Screening", hint: "Find and watch patients for a trial", icon: ScanSearch,
+        match: (p) => p.startsWith("/screening"), badge: "alerts" },
+      { href: "/candidates", label: "Candidates", hint: "Track flagged patients to enrollment", icon: ClipboardCheck,
+        match: (p) => p.startsWith("/candidates"), badge: "candidates" },
     ],
   },
   {
@@ -31,6 +36,11 @@ const NAV: { section: string; items: NavItem[] }[] = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  // Badges refresh every minute: new candidates waiting for review, and unread monitoring updates.
+  const candidates = useCached<CandidateList>(keys.candidates, api.listCandidates, 60_000).data;
+  const alerts = useCached<AlertList>(keys.alerts, api.listAlerts, 60_000).data;
+  const badges = { candidates: candidates?.counts.new ?? 0, alerts: alerts?.unread ?? 0 };
+  const badgeTitles = { candidates: "new candidates to review", alerts: "unread monitoring updates" };
 
   return (
     <aside className="w-60 min-h-screen bg-white border-r border-blue-100/70 flex flex-col shadow-sm shrink-0">
@@ -51,8 +61,9 @@ export function Sidebar() {
           <div key={section}>
             <p className="px-3 mb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-widest">{section}</p>
             <div className="space-y-0.5">
-              {items.map(({ href, label, hint, icon: Icon, match }) => {
+              {items.map(({ href, label, hint, icon: Icon, match, badge }) => {
                 const active = match(pathname);
+                const n = badge ? badges[badge] : 0;
                 return (
                   <Link
                     key={href}
@@ -63,8 +74,16 @@ export function Sidebar() {
                     )}
                   >
                     <Icon className={cn("w-4 h-4 shrink-0 mt-0.5", active ? "text-white" : "text-slate-400")} />
-                    <span className="min-w-0">
-                      <span className="block text-[13px] font-medium leading-5">{label}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2 text-[13px] font-medium leading-5">
+                        {label}
+                        {n > 0 && (
+                          <span title={`${n} ${badgeTitles[badge!]}`}
+                            className={cn("min-w-5 text-center text-[10px] font-semibold px-1.5 rounded-full", active ? "bg-white text-blue-700" : "bg-blue-600 text-white")}>
+                            {n}
+                          </span>
+                        )}
+                      </span>
                       <span className={cn("block text-[11px] leading-4", active ? "text-blue-100" : "text-slate-400")}>{hint}</span>
                     </span>
                   </Link>

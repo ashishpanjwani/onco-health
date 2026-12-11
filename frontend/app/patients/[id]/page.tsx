@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, PatientRecord, PatientSummary, Region } from "@/lib/api";
-import { invalidate, keys, patientsChanged, setCached, useCached } from "@/lib/cache";
+import { candidatesChanged, invalidate, keys, patientsChanged, setCached, useCached } from "@/lib/cache";
 import { PipelineSummary, RegionPicker, TrialMatchCard } from "@/components/TrialMatchCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -258,7 +258,20 @@ export default function PatientPage() {
                     </p>
                   )}
                   {patient.trial_matches!.matches.map((m, i) => (
-                    <TrialMatchCard key={m.trial_id} match={m} rank={i + 1} />
+                    <TrialMatchCard
+                      key={m.trial_id}
+                      match={m}
+                      rank={i + 1}
+                      tracked={patient.candidates?.find((c) => c.trial_id === m.trial_id)?.status}
+                      onTrack={async () => {
+                        const c = await api.addCandidate(id, m.trial_id);
+                        setPatient((prev) => prev && {
+                          ...prev,
+                          candidates: [...(prev.candidates ?? []), { id: c.id, trial_id: c.trial_id, status: c.status }],
+                        });
+                        candidatesChanged();
+                      }}
+                    />
                   ))}
                 </div>
               ) : (

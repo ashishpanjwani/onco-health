@@ -29,7 +29,9 @@ OncoAgent is a patient-centric clinical intelligence platform. The central objec
 │  /               Patients (EHR sync, add patient)       │
 │  /patients/[id]  Patient record: Matching Trials,       │
 │                  Visit Prep, Source Record              │
-│  /screening      Trial Screening (trial → patients)     │
+│  /screening      Trial Screening (trial → patients,     │
+│                  watched trials, updates)               │
+│  /candidates     Candidate pipeline (flagged → enrolled)│
 │  /analyze        Quick Analysis (any doc, no saving)    │
 └────────────────────────┬────────────────────────────────┘
                          │ HTTP (REST)
@@ -63,7 +65,8 @@ onco-health/
 ├── backend/
 │   ├── main.py                    # FastAPI app, all route definitions
 │   ├── database.py                # SQLAlchemy engine + session factory
-│   ├── models.py                  # Patient ORM model
+│   ├── models.py                  # ORM models (patients, screening, candidates, monitoring)
+│   ├── monitoring.py              # Candidate pipeline + watched-trial monitoring
 │   ├── agents/
 │   │   ├── extraction_agent.py    # Document → structured JSON
 │   │   ├── trials_fetcher.py      # ClinicalTrials.gov v2 API client
@@ -89,6 +92,7 @@ onco-health/
 │   │   ├── patients/[id]/
 │   │   │   └── page.tsx           # /patients/:id — patient record
 │   │   ├── screening/             # /screening — Trial Screening (page.tsx + ScreeningView.tsx)
+│   │   ├── candidates/            # /candidates — candidate pipeline (page.tsx + CandidatesView.tsx)
 │   │   ├── analyze/               # /analyze — Quick Analysis (page.tsx + QuickAnalysis.tsx)
 │   │   ├── trials/page.tsx        # redirect → /analyze?view=trials
 │   │   └── visit-prep/page.tsx    # redirect → /analyze?view=visit-prep
@@ -146,9 +150,17 @@ onco-health/
 |--------|------|--------------|
 | `GET` | `/api/screening/trials/:trial_id` | Trial details (summary, eligibility text, age/sex, sites) plus which patients a run would check, each with a one-line clinical summary, and which are not relevant and why. No AI call. |
 | `GET` | `/api/screening/suggested-trials?region=` | Recruiting trials for the cancer types present in the patient list, grouped by cancer type (cached 1h). |
-| `POST` | `/api/screening/run` | Body `{trial_id}` (NCT number). Fetches the trial, splits its criteria (cached), skips patients with a different cancer type or failing age/sex, checks every remaining patient criterion by criterion, ranks them and saves a `ScreeningRun`. |
+| `POST` | `/api/screening/run` | Body `{trial_id}` (NCT number). Fetches the trial, splits its criteria (cached), skips patients with a different cancer type or failing age/sex, and checks the remaining patients criterion by criterion. Patients whose record and the trial's criteria are unchanged since the last run keep their earlier result (no AI call). Saves a `ScreeningRun` (unless nothing changed: then returns the last run with `unchanged: true`) and adds likely / potentially eligible patients to the candidate pipeline (`flagged` = how many). |
 | `GET` | `/api/screening/runs` | Latest run per trial. |
-| `GET` | `/api/screening/runs/:trial_id` | Latest full run for a trial. |
+| `GET` | `/api/screening/runs/:trial_id` | Latest full run for a trial, plus `candidates`: the pipeline status of each flagged patient. |
+| `GET` | `/api/candidates` | Every candidate (patient × trial) with patient summary, trial, status, history; plus counts per status. |
+| `POST` | `/api/candidates` | Body `{patient_id, trial_id}`: track a patient for a trial from their Matching Trials. |
+| `PATCH` | `/api/candidates/:id` | Body `{status, note?}`: move a candidate (a reason is required for `screen_failed` / `not_pursued`), or add a note. |
+| `GET` | `/api/monitor` | Watched trials (last check, errors, candidate counts) and the monitor's status. |
+| `POST` | `/api/monitor/watch` | Body `{trial_id}`: start watching a trial; its patients are screened in the background. |
+| `DELETE` | `/api/monitor/watch/:trial_id` | Stop watching. |
+| `POST` | `/api/monitor/run` | The daily check, run in the background (called by the scheduled GitHub Action). Idempotent. |
+| `GET` | `/api/alerts` | Latest 50 updates and the unread count. `POST /api/alerts/read` marks all read. |
 
 #### Supporting endpoints
 
@@ -333,7 +345,20 @@ Columns added later (created on startup with `ALTER TABLE ... ADD COLUMN IF NOT 
   display_name  TEXT                               -- patient name from the EHR record
 ```
 
-**Other tables** (created on startup if missing): `trial_criteria` (each trial's parsed criteria, keyed by NCT id plus a hash of the eligibility text) and `screening_runs` (trial, ranked results and stats for each coordinator screening run).
+**Other tables** (created on startup if missing):
+- `trial_criteria`: each trial's parsed criteria, keyed by NCT id plus a hash of the eligibility text.
+- `screening_runs`: trial, ranked results and stats for each screening run (`stats.trigger`: `screening` or `monitor`). Each checked result stores `record_hash` (hash of the patient's record) and the run stores `criteria_hash`, so the next run can reuse unchanged results.
+- `trial_candidates`: one row per patient × trial in the pipeline (unique pair; deleted with the patient). `status` is one of `new, reviewing, referred, consented, enrolled, screen_failed, not_pursued`; `history` is a list of `{status, note, at}`; `origin` is `screening`, `monitor` or `patient_match`; `verdict` and `match_score` are from when the patient was flagged.
+- `watched_trials`: trials under monitoring, with the full trial record (refreshed daily), `active`, `last_checked_at`, `last_error`.
+- `known_trials`: recruiting trials already seen per cancer type, so newly opened ones can be announced. The first check for a cancer type records a baseline silently.
+- `alerts`: `new_candidates`, `new_trial`, `criteria_changed`, `trial_closed`, `monitor_failed` (one unread failure per trial at most), with `read_at`.
+
+### Monitoring — `backend/monitoring.py`
+
+`run_monitor(full)` runs one at a time (asyncio lock):
+- **After any patient change** (create, EHR sync, FHIR import) and when a trial is first watched, `run_monitor()` screens every watched trial; only new or changed patients cost an AI call.
+- **Daily** (`full=True`, via `POST /api/monitor/run` from `.github/workflows/daily-monitor.yml`): also refreshes each watched trial from ClinicalTrials.gov. A trial that is no longer recruiting (or removed) is announced and unwatched; changed eligibility text is announced and, because the criteria hash changed, every relevant patient is screened again. Then newly opened trials for the cancer types on record are announced (up to 5 per cancer type per run) with how many patients they could apply to (cancer type, age and sex; no AI call).
+- If every check in a screening fails (e.g. the API is unavailable), nothing is saved and a `monitor_failed` alert is raised; the next run retries.
 
 `extraction`, `trial_matches` are stored as `JSONB` — PostgreSQL's binary JSON type, which supports indexing and querying within the JSON structure if needed in future.
 
@@ -372,7 +397,7 @@ The navigation names the two trial directions by the question each one answers, 
 
 Each links to the other: every trial card has "Screen all patients for this trial" (`/screening?trial=NCT…`), and every screening candidate links to the patient record. Both use the same card pieces (`components/TrialMatchCard.tsx`: verdict badge, met / not met / unknown counts, to-confirm checklist, criterion list, site badges).
 
-**Sidebar** (`components/Sidebar.tsx`): *Workspace*: Patients, Trial Screening. *Tools*: Quick Analysis. Each item has a one-line description. Every page starts with the shared `PageHeader` (title + one line on what the page is for).
+**Sidebar** (`components/Sidebar.tsx`): *Workspace*: Patients, Trial Screening, Candidates. *Tools*: Quick Analysis. Each item has a one-line description. Every page starts with the shared `PageHeader` (title + one line on what the page is for).
 
 **`/` — Patients (`app/page.tsx`)**
 - Patient list with source badge (EHR / Pasted), and status badges for *Matching trials* and *Visit prep*.
@@ -388,6 +413,15 @@ Each links to the other: every trial card has "Screen all patients for this tria
 - **2. See it before screening** (`GET /api/screening/trials/:id`, free): the trial (conditions, treatment, age/sex, sites; summary and eligibility text on demand) and the patients it applies to, each with a one-line summary (age, sex, key biomarkers, ECOG) and a link to their record; the rest are listed as not relevant with the reason.
 - **3. Screen N patients** runs the criterion-by-criterion check → ranked candidates with verdict, counts, rationale, to-confirm list and expandable criteria. A trial with a saved run opens straight to its results.
 - Selecting a trial updates the URL (`?trial=`), so returning from a patient record comes back to the same trial.
+- **Watch this trial** (in the trial header) turns monitoring on or off. The left column starts with **Watched trials** (last check, candidates, errors) and **Updates** (alerts, unread highlighted, *Mark all read*).
+- Results show each patient's pipeline status; *Check new and updated patients* re-screens only what changed.
+
+**`/candidates` — Candidates (`app/candidates/`)**
+- The funnel (New, Reviewing, Referred, Consented, Enrolled, Closed) doubles as a filter; also *All open* and a trial filter.
+- Each candidate expands to: how they were flagged (origin, verdict, score), the next step (*Start review → Mark referred → Mark consented → Mark enrolled*), *Screen failed…* / *Not pursuing…* (reason required), *Add note*, links to the patient and the trial, and the dated history.
+- Stage names and colours live in `components/CandidateStage.tsx`. The sidebar shows the number of new candidates on **Candidates** and unread updates on **Trial Screening**.
+
+On a patient's **Matching Trials**, each trial card offers **Track as candidate**, or shows the pipeline status if already tracked.
 
 **`/analyze` — Quick Analysis (`app/analyze/`)**
 - Try any document without saving: paste (or load a sample) → **Analyze document** → tabs **Extracted Data**, **Matching Trials**, **Visit Prep**, the same outputs a saved patient gets.

@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, ScanSearch, ChevronDown, ChevronUp, ExternalLink, Search, Users, FileText } from "lucide-react";
+import { Loader2, ScanSearch, ChevronDown, ChevronUp, ExternalLink, Search, Users, FileText, Eye, EyeOff, Bell } from "lucide-react";
 import {
-  api, Region, ScreeningPatient, ScreeningResult, ScreeningRun, SuggestedTrialGroup, TrialPreview,
+  AlertList, api, CandidateStatus, MonitorInfo, Region, ScreeningPatient, ScreeningResult, ScreeningRun,
+  SuggestedTrialGroup, TrialPreview,
 } from "@/lib/api";
+import { TrackedLink } from "@/components/CandidateStage";
 import {
   CriteriaCounts, CriteriaList, EligibilityBadge, RegionPicker, SiteBadges, ToConfirm,
 } from "@/components/TrialMatchCard";
 import { PageHeader } from "@/components/PageHeader";
 import { SourceBadge } from "@/components/SourceBadge";
-import { invalidate, isCached, keys, load, setCached, useCached } from "@/lib/cache";
+import { candidatesChanged, invalidate, isCached, keys, load, setCached, useCached } from "@/lib/cache";
 
 const CANCER_LABELS = { lung: "Lung", breast: "Breast", colorectal: "Colorectal" } as const;
 const REGIONS: Region[] = ["us_india", "us", "india"];
@@ -49,13 +51,14 @@ const recordLink = (id: string) => (
 
 // ── Candidate row (after screening) ────────────────────────────────────────────
 
-function CandidateRow({ r }: { r: ScreeningResult }) {
+function CandidateRow({ r, tracked }: { r: ScreeningResult; tracked?: CandidateStatus }) {
   const [open, setOpen] = useState(false);
   const pct = Math.round((r.match_score ?? 0) * 100);
   return (
     <div className="rounded-xl border border-slate-200 bg-white">
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 px-4 py-3 text-left">
         <div className="flex-1 min-w-0"><PatientLine p={r} /></div>
+        {tracked && <span onClick={(e) => e.stopPropagation()}><TrackedLink status={tracked} /></span>}
         {r.counts && <div className="hidden md:block"><CriteriaCounts counts={r.counts} compact /></div>}
         <span className="text-[11px] text-slate-400 w-9 text-right">{pct}%</span>
         {r.eligibility_verdict && <EligibilityBadge verdict={r.eligibility_verdict} />}
@@ -83,7 +86,9 @@ function CandidateRow({ r }: { r: ScreeningResult }) {
 
 // ── Trial details ──────────────────────────────────────────────────────────────
 
-function TrialHeader({ preview }: { preview: TrialPreview }) {
+function TrialHeader({ preview, onToggleWatch, watchBusy }: {
+  preview: TrialPreview; onToggleWatch: () => void; watchBusy: boolean;
+}) {
   const t = preview.trial;
   const [about, setAbout] = useState(false);
   const age = [t.minimum_age, t.maximum_age].every((x) => !x) ? null
@@ -97,8 +102,26 @@ function TrialHeader({ preview }: { preview: TrialPreview }) {
         </a>
         <span className="text-[11px] text-slate-400">· {t.phase} · {t.status}</span>
         <SiteBadges us={t.us_sites} india={t.india_sites} />
+        <button
+          onClick={onToggleWatch}
+          disabled={watchBusy}
+          title={preview.watched
+            ? "Stop screening new and updated patients against this trial automatically"
+            : "Screen new and updated patients against this trial automatically, and check the trial daily for changes"}
+          className={`ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border disabled:opacity-50 ${
+            preview.watched ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {watchBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : preview.watched ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+          {preview.watched ? "Watching" : "Watch this trial"}
+        </button>
       </div>
       <h2 className="text-sm font-semibold text-slate-800 leading-snug">{t.title}</h2>
+      {preview.watched && (
+        <p className="text-[11px] text-blue-700 mt-1">
+          New and updated patients are screened against this trial automatically, and the trial is checked daily for changes.
+        </p>
+      )}
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
         {t.cancer_type && <><dt className="text-slate-400">Conditions</dt><dd className="text-slate-700">{t.cancer_type}</dd></>}
         {t.intervention && <><dt className="text-slate-400">Treatment</dt><dd className="text-slate-700">{t.intervention}</dd></>}
@@ -144,6 +167,78 @@ function NotRelevant({ items }: { items: { display_name: string | null; label: s
   );
 }
 
+// ── Monitoring: watched trials and updates ─────────────────────────────────────
+
+const ago = (iso: string | null) => {
+  if (!iso) return "not yet";
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+};
+
+function Monitoring({ monitor, alerts, onSelect, onMarkRead }: {
+  monitor?: MonitorInfo; alerts?: AlertList; onSelect: (id: string) => void; onMarkRead: () => void;
+}) {
+  const watched = monitor?.watched.filter((w) => w.active) ?? [];
+  const items = alerts?.items.slice(0, 8) ?? [];
+  if (!watched.length && !items.length) return null;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+      {watched.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5" /> Watched trials
+          </p>
+          <ul className="space-y-1">
+            {watched.map((w) => (
+              <li key={w.trial.trial_id}>
+                <button onClick={() => onSelect(w.trial.trial_id)} className="w-full text-left rounded px-1.5 py-1 hover:bg-slate-50">
+                  <p className="text-xs text-slate-700 line-clamp-1">{w.trial.title}</p>
+                  <p className="text-[10px] text-slate-400">
+                    <span className="font-mono">{w.trial.trial_id}</span> · checked {ago(w.last_checked_at)}
+                    {w.candidates > 0 && <> · {w.candidates} candidate{w.candidates === 1 ? "" : "s"}{w.new_candidates ? ` (${w.new_candidates} new)` : ""}</>}
+                  </p>
+                  {w.last_error && <p className="text-[10px] text-red-600 line-clamp-1" title={w.last_error}>Last check failed: {w.last_error}</p>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {items.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+              <Bell className="w-3.5 h-3.5" /> Updates
+              {!!alerts?.unread && <span className="text-[10px] px-1.5 rounded-full bg-blue-600 text-white normal-case">{alerts.unread} new</span>}
+            </p>
+            {!!alerts?.unread && <button onClick={onMarkRead} className="text-[11px] text-blue-600 hover:underline">Mark all read</button>}
+          </div>
+          <ul className="space-y-1">
+            {items.map((a) => (
+              <li key={a.id}>
+                <button
+                  onClick={() => a.trial_id && onSelect(a.trial_id)}
+                  className={`w-full text-left rounded px-1.5 py-1 hover:bg-slate-50 ${a.read ? "" : "bg-blue-50/60"}`}
+                >
+                  <p className={`text-xs ${a.read ? "text-slate-600" : "text-slate-800 font-medium"}`}>{a.title}</p>
+                  {a.detail && <p className="text-[11px] text-slate-500 line-clamp-2">{a.detail}</p>}
+                  <p className="text-[10px] text-slate-400">{ago(a.created_at)}</p>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {items.some((a) => a.kind === "new_candidates") && (
+            <Link href="/candidates" className="inline-block mt-1 text-[11px] text-blue-600 hover:underline">Review new candidates →</Link>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Page ───────────────────────────────────────────────────────────────────────
 
 /** Trial Screening: one trial against every patient on record (the trial coordinator's direction). */
@@ -154,6 +249,10 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
   const [selected, setSelected] = useState<string | null>(initialTrial ?? lastTrial);
   const [running, setRunning] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [watchBusy, setWatchBusy] = useState(false);
+  const monitor = useCached<MonitorInfo>(keys.monitor, api.monitorInfo, 60_000).data;
+  const alerts = useCached<AlertList>(keys.alerts, api.listAlerts, 60_000).data;
 
   const suggested = useCached<SuggestedTrialGroup[]>(keys.suggested(region), () => api.suggestedTrials(region), 10 * 60_000);
   const groups = suggested.data;
@@ -192,16 +291,56 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
       return;
     }
     setActionError(null);
+    setNotice(null);
     setSelected(id);
+  };
+
+  const toggleWatch = async () => {
+    if (!selected || !preview) return;
+    setWatchBusy(true);
+    setActionError(null);
+    try {
+      if (preview.watched) {
+        await api.unwatchTrial(selected);
+        setNotice(null);
+      } else {
+        await api.watchTrial(selected);
+        setNotice(`Watching ${selected}. Its patients are being screened in the background; new candidates appear in Candidates.`);
+        // The first automatic screening runs on the server; pick up its results when it's likely done.
+        const id = selected;
+        for (const ms of [20_000, 60_000, 120_000]) {
+          setTimeout(() => { invalidate(keys.run(id)); invalidate(keys.monitor); invalidate(keys.alerts); candidatesChanged(); }, ms);
+        }
+      }
+      setCached<TrialPreview | undefined>(keys.preview(selected), (p) => p && { ...p, watched: !p.watched });
+      invalidate(keys.monitor);
+    } catch (e: unknown) {
+      setActionError(errorText(e, "Could not change monitoring."));
+    } finally {
+      setWatchBusy(false);
+    }
+  };
+
+  const markRead = async () => {
+    await api.markAlertsRead().catch(() => {});
+    invalidate(keys.alerts);
   };
 
   const screen = async () => {
     if (!selected) return;
     setRunning(true);
     setActionError(null);
+    setNotice(null);
     try {
-      setCached(keys.run(selected), await api.runScreening(selected));
+      const result = await api.runScreening(selected);
+      setCached(keys.run(selected), result);
+      setNotice(
+        result.unchanged ? "No new or changed patients since the last screening, so nothing needed checking again."
+          : result.flagged ? `${result.flagged} patient${result.flagged === 1 ? "" : "s"} added to Candidates as New.`
+          : null
+      );
       invalidate(keys.screeningRuns);
+      candidatesChanged();
     } catch (e: unknown) {
       setActionError(errorText(e, "Screening failed."));
     } finally {
@@ -224,6 +363,7 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
         {/* ── Left: choose a trial ── */}
         <div className="space-y-4">
+          <Monitoring monitor={monitor} alerts={alerts} onSelect={selectTrial} onMarkRead={markRead} />
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">1. Choose a trial</p>
             <p className="text-[11px] text-slate-400 mb-3">Recruiting trials for the cancer types among your patients.</p>
@@ -307,6 +447,7 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
         {/* ── Right: the chosen trial and its patients ── */}
         <div className="min-w-0 space-y-4">
           {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
+          {notice && !error && <p className="text-sm text-blue-800 bg-blue-50 border border-blue-200 rounded-lg p-3">{notice}</p>}
 
           {!selected && !error && (
             <div className="flex flex-col items-center justify-center py-24 gap-3 text-center border-2 border-dashed border-slate-200 rounded-xl">
@@ -323,7 +464,7 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
 
           {preview && !loadingTrial && (
             <>
-              <TrialHeader preview={preview} />
+              <TrialHeader preview={preview} onToggleWatch={toggleWatch} watchBusy={watchBusy} />
 
               {running ? (
                 <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-500 text-sm">
@@ -336,7 +477,10 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
                   <div className="rounded-xl border border-slate-200 bg-white p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Screening results</p>
-                      <button onClick={screen} className="text-xs text-blue-600 hover:underline">Screen again with latest records</button>
+                      <button onClick={screen} className="text-xs text-blue-600 hover:underline"
+                        title="Patients whose record hasn't changed keep their result; only new or updated patients are checked">
+                        Check new and updated patients
+                      </button>
                     </div>
                     <div className="flex flex-wrap gap-4 mt-2 text-xs">
                       <span className="text-green-700 font-semibold">{run.stats.verdicts["Likely Eligible"]} likely eligible</span>
@@ -347,11 +491,12 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
                     <p className="text-[11px] text-slate-400 mt-2">
                       {run.stats.checked} patients × {run.stats.criteria_per_patient} criteria checked
                       {run.stats.evidence_verified_rate !== null && ` · ${Math.round(run.stats.evidence_verified_rate * 100)}% of evidence quotes verified`}
-                      {` · ${run.stats.seconds}s · screened ${new Date(run.created_at).toLocaleString()}`}
+                      {run.stats.reused ? ` · ${run.stats.newly_checked ?? 0} checked this time, ${run.stats.reused} unchanged` : ""}
+                      {` · ${run.stats.trigger === "monitor" ? "screened automatically" : "screened"} ${new Date(run.created_at).toLocaleString()}`}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    {checked.map((r) => <CandidateRow key={r.patient_id} r={r} />)}
+                    {checked.map((r) => <CandidateRow key={r.patient_id} r={r} tracked={run.candidates?.[r.patient_id]?.status} />)}
                     {checked.length === 0 && <p className="text-sm text-slate-500">None of your patients fit this trial&apos;s cancer type.</p>}
                   </div>
                   <NotRelevant items={skipped} />
@@ -365,7 +510,8 @@ export function ScreeningView({ initialTrial }: { initialTrial?: string }) {
                         <Users className="w-3.5 h-3.5" /> 2. Patients this trial applies to
                       </p>
                       <p className="text-[11px] text-slate-400 mt-0.5">
-                        Matched on cancer type, age and sex. Screening checks each of them against every eligibility criterion.
+                        Matched on cancer type, age and sex. Screening checks each of them against every eligibility criterion;
+                        likely and potentially eligible patients are added to Candidates.
                       </p>
                     </div>
                     <button

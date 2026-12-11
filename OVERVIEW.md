@@ -60,6 +60,17 @@ The **Visit Prep Agent** produces a one-page pre-visit summary for the oncologis
 ### 2b. Screens the whole patient list for one trial
 The **Trial Screening** page works the other way round, the way a trial-site coordinator does: pick an open trial, and OncoAgent checks every relevant patient against it, criterion by criterion, then ranks the candidates. Patients with a different cancer type are skipped without spending an AI call. Each candidate comes with the evidence for each criterion and a checklist of what still needs confirming.
 
+### 2c. Tracks each candidate to enrollment
+Likely and potentially eligible patients are added to **Candidates** as *New*. The coordinator moves each one through **Reviewing → Referred → Consented → Enrolled**, or closes it as *Screen failed* or *Not pursued* with a reason. Every step is dated and can carry a note, and the page shows the funnel: how many patients are at each stage. A patient can also be tracked straight from their Matching Trials.
+
+### 2d. Keeps watching trials
+A coordinator can **watch** a trial. From then on:
+- every new or updated patient is screened against it automatically, and any new candidates are announced;
+- once a day the trial is re-checked on ClinicalTrials.gov: if it stops recruiting, monitoring stops and that's announced; if its eligibility criteria change, every relevant patient is screened again;
+- newly opened trials for the cancer types among your patients are announced, with how many patients they could apply to.
+
+Screening only spends an AI call on patients whose record (or the trial's criteria) changed since their last check, so the daily check costs nothing when nothing has changed.
+
 ### Where patients come from
 In a real clinic, patient data comes from the hospital's records system, not from pasted reports. OncoAgent imports records in **FHIR**, the standard format for health records in the US: **Sync from EHR** loads 25 synthetic cancer patients (lung, breast and colorectal) generated with Synthea and filled in with realistic biomarkers, staging, pathology reports and clinic notes. A single FHIR file can also be uploaded. Pasting a document still works for quick tests.
 
@@ -69,13 +80,15 @@ The app is organized around two questions, which run the same criterion-by-crite
 
 - **"Which trials could this patient join?"** Open a patient from **Patients** and use the **Matching Trials** tab. This is the treating oncologist's view.
 - **"Which of my patients could join this trial?"** Use **Trial Screening**. This is the trial coordinator's view.
+- **"Where does each flagged patient stand?"** Use **Candidates**: the pipeline from flagged to enrolled.
 
 Each links to the other: a trial in a patient's Matching Trials can be screened against all patients in one click, and every screening candidate links back to the patient.
 
 A typical flow:
 1. **Load patients**: on **Patients**, click **Sync from EHR** (or **Add Patient** to upload a FHIR record or paste a document).
-2. **Screen a trial**: on **Trial Screening**, pick an open trial and review the ranked candidates, their evidence and what still needs confirming.
-3. **Look at one patient**: their page shows the extracted summary, **Matching Trials**, **Visit Prep** and the **Source Record** behind every evidence quote.
+2. **Screen a trial**: on **Trial Screening**, pick an open trial and review the ranked candidates, their evidence and what still needs confirming. Click **Watch this trial** to keep screening new patients automatically.
+3. **Work the pipeline**: on **Candidates**, review each new candidate and move them through referral, consent and enrollment.
+4. **Look at one patient**: their page shows the extracted summary, **Matching Trials**, **Visit Prep** and the **Source Record** behind every evidence quote.
 
 **Quick Analysis** tries OncoAgent on any document without saving it (extracted data, matching trials, visit prep), with a button to save it as a patient.
 
@@ -108,6 +121,7 @@ Each agent is a single Claude API call (model `claude-haiku-5-5`, chosen for cos
 ## Operational notes
 
 - **Render free tier** puts the backend to sleep when it's idle. The first request after a quiet period can take 30–60 seconds while it wakes up.
+- **Daily monitoring** runs from a scheduled GitHub Action (`.github/workflows/daily-monitor.yml`, 11:00 UTC) that wakes the backend and calls `POST /api/monitor/run`. GitHub disables scheduled workflows after 60 days without commits; re-enable it from the repository's Actions tab.
 - **Supabase free tier** pauses the database after about a week without activity. When that happens, everything that needs patient data fails, including the patient list on the home page. Tools that don't use the database still work. Restore the project from the Supabase dashboard to fix it.
 
 ---

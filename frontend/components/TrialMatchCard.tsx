@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2, XCircle, HelpCircle, AlertCircle, ChevronDown, ChevronUp, ExternalLink, ClipboardCheck, Quote, Users,
+  CheckCircle2, XCircle, HelpCircle, AlertCircle, ChevronDown, ChevronUp, ExternalLink, ClipboardCheck, ClipboardPlus,
+  Loader2, Quote, Users,
 } from "lucide-react";
 import {
-  CriterionResult, CriterionStatus, MatchPipelineStats, Region, REGION_LABELS, TrialMatch,
+  CandidateStatus, CriterionResult, CriterionStatus, MatchPipelineStats, Region, REGION_LABELS, TrialMatch,
 } from "@/lib/api";
+import { TrackedLink } from "@/components/CandidateStage";
 
 // ── Eligibility badge ──────────────────────────────────────────────────────────
 
@@ -170,8 +172,30 @@ function LegacyCriteria({ match }: { match: TrialMatch }) {
 // ── Card ───────────────────────────────────────────────────────────────────────
 
 /** One trial for one patient. `showScreenLink` offers the reverse direction: all patients for this trial. */
-export function TrialMatchCard({ match, rank, showScreenLink = true }: { match: TrialMatch; rank: number; showScreenLink?: boolean }) {
+export function TrialMatchCard({ match, rank, showScreenLink = true, tracked, onTrack }: {
+  match: TrialMatch;
+  rank: number;
+  showScreenLink?: boolean;
+  /** Pipeline status if this patient is already a candidate for this trial. */
+  tracked?: CandidateStatus;
+  /** Add this patient to the trial's candidates (saved patients only). */
+  onTrack?: () => Promise<void>;
+}) {
   const [expanded, setExpanded] = useState(false);
+  const [tracking, setTracking] = useState(false);
+  const [trackError, setTrackError] = useState<string | null>(null);
+  const track = async () => {
+    if (!onTrack) return;
+    setTracking(true);
+    setTrackError(null);
+    try {
+      await onTrack();
+    } catch (e) {
+      setTrackError(e instanceof Error ? e.message.replace(/^API error \d+: /, "") : "Could not add.");
+    } finally {
+      setTracking(false);
+    }
+  };
   const scorePct = Math.round(match.match_score * 100);
   const criteria = match.criteria;
   const counts = match.counts;
@@ -218,6 +242,16 @@ export function TrialMatchCard({ match, rank, showScreenLink = true }: { match: 
           {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           {expanded ? "Hide" : "Show"} criterion-by-criterion check
         </button>
+        <div className="flex flex-wrap items-center gap-4">
+        {tracked ? (
+          <TrackedLink status={tracked} />
+        ) : onTrack && /^NCT\d{8}$/.test(match.trial_id) && (
+          <button onClick={track} disabled={tracking}
+            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50"
+            title="Add to Candidates, to track this patient through referral and enrollment">
+            {tracking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ClipboardPlus className="w-3.5 h-3.5" />} Track as candidate
+          </button>
+        )}
         {showScreenLink && /^NCT\d{8}$/.test(match.trial_id) && (
           <Link
             href={`/screening?trial=${match.trial_id}`}
@@ -227,7 +261,9 @@ export function TrialMatchCard({ match, rank, showScreenLink = true }: { match: 
             <Users className="w-3.5 h-3.5" /> Screen all patients for this trial
           </Link>
         )}
+        </div>
       </div>
+      {trackError && <p className="mt-2 text-xs text-red-600">{trackError}</p>}
 
       {expanded && (
         <div className="mt-3 space-y-3">

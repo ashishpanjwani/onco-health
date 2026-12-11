@@ -80,7 +80,8 @@ export const api = {
   suggestedTrials: (region: Region = "us_india") =>
     get<SuggestedTrialGroup[]>(`/api/screening/suggested-trials?region=${region}`),
   previewTrial: (trial_id: string) => get<TrialPreview>(`/api/screening/trials/${trial_id}`),
-  runScreening: (trial_id: string) => post<ScreeningRun>("/api/screening/run", { trial_id }),
+  runScreening: (trial_id: string) =>
+    post<ScreeningRun & { unchanged: boolean; flagged: number }>("/api/screening/run", { trial_id }),
   listScreeningRuns: () => get<ScreeningRun[]>("/api/screening/runs"),
   getScreeningRun: (trial_id: string) => get<ScreeningRun>(`/api/screening/runs/${trial_id}`),
 
@@ -97,6 +98,19 @@ export const api = {
   runVisitPrepForPatient: (id: string) =>
     patch<VisitPrepResult>(`/api/patients/${id}/visit-prep`),
   deletePatient: (id: string) => del(`/api/patients/${id}`),
+
+  // Candidate pipeline
+  listCandidates: () => get<CandidateList>("/api/candidates"),
+  addCandidate: (patient_id: string, trial_id: string) => post<Candidate>("/api/candidates", { patient_id, trial_id }),
+  updateCandidate: (id: string, status: CandidateStatus, note?: string) =>
+    patch<Candidate>(`/api/candidates/${id}`, { status, note }),
+
+  // Monitoring and alerts
+  monitorInfo: () => get<MonitorInfo>("/api/monitor"),
+  watchTrial: (trial_id: string) => post<{ trial_id: string; watched: boolean }>("/api/monitor/watch", { trial_id }),
+  unwatchTrial: (trial_id: string) => del(`/api/monitor/watch/${trial_id}`),
+  listAlerts: () => get<AlertList>("/api/alerts"),
+  markAlertsRead: () => post<{ ok: boolean }>("/api/alerts/read", {}),
 };
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -234,6 +248,7 @@ export interface PatientRecord extends PatientSummary {
   extraction: ExtractionResult;
   trial_matches: TrialMatchResult | null;
   visit_prep: string | null;
+  candidates?: { id: string; trial_id: string; status: CandidateStatus }[];
 }
 
 export interface SuggestedTrial {
@@ -278,6 +293,7 @@ export interface TrialPreview {
   to_check: ScreeningPatient[];
   not_relevant: (ScreeningPatient & { skip_reason: string })[];
   last_run_at: string | null;
+  watched: boolean;
 }
 
 export interface ScreeningResult extends ScreeningPatient {
@@ -306,7 +322,68 @@ export interface ScreeningRun {
     seconds: number;
     usage: MatchPipelineStats["usage"];
     errors: string[];
+    newly_checked?: number;
+    reused?: number;
+    trigger?: "screening" | "monitor";
   };
   created_at: string;
   results?: ScreeningResult[];
+  /** Pipeline status of each patient flagged for this trial, by patient id. */
+  candidates?: Record<string, { id: string; status: CandidateStatus }>;
+}
+
+// ── Candidate pipeline ─────────────────────────────────────────────────────────
+
+export type CandidateStatus =
+  | "new" | "reviewing" | "referred" | "consented" | "enrolled" | "screen_failed" | "not_pursued";
+
+export interface Candidate {
+  id: string;
+  trial_id: string;
+  trial: SuggestedTrial & { cancer_type?: string; intervention?: string; url?: string };
+  status: CandidateStatus;
+  verdict: TrialMatch["eligibility_verdict"] | null;
+  match_score: number | null;
+  origin: "screening" | "monitor" | "patient_match";
+  history: { status: CandidateStatus; note: string | null; at: string }[];
+  created_at: string;
+  updated_at: string;
+  patient: ScreeningPatient;
+}
+
+export interface CandidateList {
+  items: Candidate[];
+  counts: Record<CandidateStatus, number>;
+}
+
+// ── Monitoring and alerts ──────────────────────────────────────────────────────
+
+export interface WatchedTrial {
+  trial: SuggestedTrial & { url?: string };
+  active: boolean;
+  created_at: string;
+  last_checked_at: string | null;
+  last_error: string | null;
+  candidates: number;
+  new_candidates: number;
+}
+
+export interface MonitorInfo {
+  watched: WatchedTrial[];
+  status: { running: boolean; last_started: string | null; last_finished: string | null };
+}
+
+export interface Alert {
+  id: string;
+  kind: "new_candidates" | "new_trial" | "criteria_changed" | "trial_closed" | "monitor_failed";
+  trial_id: string | null;
+  title: string;
+  detail: string | null;
+  created_at: string;
+  read: boolean;
+}
+
+export interface AlertList {
+  unread: number;
+  items: Alert[];
 }

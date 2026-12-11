@@ -106,10 +106,24 @@ export const keys = {
   screeningRuns: "screening:runs",
   preview: (trialId: string) => `screening:preview:${trialId}`,
   run: (trialId: string) => `screening:run:${trialId}`,
+  candidates: "candidates",
+  monitor: "monitor",
+  alerts: "alerts",
 };
 
 /** The set of patients changed (sync, add, delete): every list and screening preview depends on it. */
 export function patientsChanged() {
   invalidate(keys.patients);
   invalidate("screening:");
+  invalidate(keys.candidates);
+  invalidate(keys.monitor);
+  invalidate(keys.alerts);
+}
+
+/** A candidate was added or moved: lists, screening results and patient records show their status. */
+export function candidatesChanged() {
+  invalidate(keys.candidates);
+  invalidate("screening:run:");
+  invalidate("patient:");
+  invalidate(keys.monitor);
 }
