@@ -137,6 +137,7 @@ status: dict = {"running": False, "last_started": None, "last_finished": None, "
 
 
 async def _check_watched(db: AsyncSession, w: WatchedTrial, refresh: bool, summary: dict):
+    trial_id = w.trial_id
     trial = w.trial
     if refresh:
         try:
@@ -180,9 +181,9 @@ async def _check_watched(db: AsyncSession, w: WatchedTrial, refresh: bool, summa
             summary["new_candidates"] += n
     except LLMError as e:
         await db.rollback()
-        w = await db.get(WatchedTrial, w.trial_id)
+        await db.refresh(w)  # rollback expires loaded objects; reload before touching them again
         w.last_error = str(e)
-        await alert(db, "monitor_failed", f"Automatic screening failed for {w.trial_id}", str(e), w.trial_id,
+        await alert(db, "monitor_failed", f"Automatic screening failed for {trial_id}", str(e), trial_id,
                     once_while_unread=True)
         summary["failed"] += 1
     w.last_checked_at = now()
