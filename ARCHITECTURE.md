@@ -27,11 +27,11 @@ OncoAgent is a patient-centric clinical intelligence platform. The central objec
 │                        Frontend                         │
 │              Next.js (Vercel)                           │
 │                                                         │
-│  /               Patient list dashboard                 │
-│  /patients/[id]  Patient record (extraction + tabs)     │
-│  /analyze        Standalone document analysis           │
-│  /trials         Standalone trial matching              │
-│  /visit-prep     Standalone visit prep                  │
+│  /               Patients (EHR sync, add patient)       │
+│  /patients/[id]  Patient record: Matching Trials,       │
+│                  Visit Prep, Source Record              │
+│  /screening      Trial Screening (trial → patients)     │
+│  /analyze        Quick Analysis (any doc, no saving)    │
 │  /evaluation     Accuracy evaluation dashboard          │
 └────────────────────────┬────────────────────────────────┘
                          │ HTTP (REST)
@@ -95,12 +95,18 @@ onco-health/
 │   │   ├── page.tsx               # / — patient list dashboard
 │   │   ├── patients/[id]/
 │   │   │   └── page.tsx           # /patients/:id — patient record
-│   │   ├── analyze/page.tsx       # /analyze — standalone extraction
-│   │   ├── trials/page.tsx        # /trials — standalone trial matching
-│   │   ├── visit-prep/page.tsx    # /visit-prep — standalone visit prep
+│   │   ├── screening/             # /screening — Trial Screening (page.tsx + ScreeningView.tsx)
+│   │   ├── analyze/               # /analyze — Quick Analysis (page.tsx + QuickAnalysis.tsx)
+│   │   ├── trials/page.tsx        # redirect → /analyze?view=trials
+│   │   ├── visit-prep/page.tsx    # redirect → /analyze?view=visit-prep
 │   │   └── evaluation/page.tsx    # /evaluation — eval dashboard
 │   ├── components/
-│   │   ├── Sidebar.tsx            # Navigation sidebar
+│   │   ├── Sidebar.tsx            # Navigation sidebar (Workspace / Tools)
+│   │   ├── PageHeader.tsx         # Shared page title + description
+│   │   ├── TrialMatchCard.tsx     # Trial card + shared trial pieces
+│   │   ├── ExtractionView.tsx     # Extracted-data tabs
+│   │   ├── VisitPrepView.tsx      # Visit-prep briefing
+│   │   ├── SourceBadge.tsx        # EHR / PDF / Pasted badge
 │   │   └── ui/                    # shadcn/ui component library
 │   └── lib/
 │       ├── api.ts                 # Typed API client + all TypeScript types
@@ -121,7 +127,7 @@ onco-health/
 | Method | Path | What it does |
 |--------|------|--------------|
 | `GET` | `/api/patients` | List all patients, ordered by `created_at` desc. Returns summary fields only (no extraction blob). |
-| `POST` | `/api/patients` | Accept raw document text → run extraction → save Patient row → return `id` + `label` + `extraction`. |
+| `POST` | `/api/patients` | Body `{document, extraction?}`. Runs extraction unless a valid `extraction` is supplied (Quick Analysis "Save as patient"), saves the Patient row, returns `id` + `label` + `extraction`. |
 | `GET` | `/api/patients/:id` | Return full patient record including `extraction`, `trial_matches`, `visit_prep`. |
 | `PATCH` | `/api/patients/:id/trials` | Body `{region}` (`us_india` default, `us`, `india`). Run trial fetching + per-criterion matching using the patient's document, save result to `trial_matches`. |
 | `PATCH` | `/api/patients/:id/visit-prep` | Run visit prep generation, save result to `visit_prep` column. |
@@ -410,38 +416,38 @@ Each case contains a `document` (clinical note text) and a `ground_truth` dict w
 
 ### Pages
 
-**`/` — Patient List Dashboard (`app/page.tsx`)**
-- Loads all patients via `GET /api/patients` on mount.
-- Loads sample documents via `GET /api/samples` on mount.
-- "New Patient" panel: inline textarea + sample loader buttons (first 4 shown, expand toggle for the rest).
-- On submit: calls `POST /api/patients`, navigates to `/patients/:id` on success.
-- Patient list: each row shows label, created date, and status badges (`Trials` / `Visit Prep`) that go green when those workflows have been run. Clicking a row navigates to the patient record. Delete button is hidden until hover.
+The navigation names the two trial directions by the question each one answers, and uses the same words everywhere:
 
-**`/patients/[id]` — Patient Record (`app/patients/[id]/page.tsx`)**
-- Loads patient via `GET /api/patients/:id` on mount.
-- Left panel (`w-96`, fixed width): extraction summary cards — Diagnosis, Staging, Biomarkers, Treatment History, Performance Status.
-- Right panel (flex-1): tabbed interface.
-  - **Trial Matching tab**: shows ranked trial cards if `trial_matches` exists; otherwise shows "Run Trial Matching" button. Re-run button always available once results exist.
-  - **Visit Prep tab**: renders markdown via `react-markdown` + `remark-gfm` if `visit_prep` exists; otherwise shows "Generate Visit Prep" button.
-- Both tabs call their respective PATCH endpoints and update local state in place — no page reload.
-- Green dot indicator on tab label when that workflow has results.
+| Question | Where | Name in the UI |
+|---|---|---|
+| Which trials could **this patient** join? | Patient page tab (and Quick Analysis tab) | **Matching Trials** |
+| Which of **my patients** could join this trial? | Sidebar page | **Trial Screening** |
 
-**`/screening` — Trial Screening (`app/screening/page.tsx`)**
-The coordinator view. Pick a suggested trial (grouped by the cancer types in the patient list, filterable by US/India sites) or enter an NCT number → `POST /api/screening/run` → ranked candidates with verdict, criteria counts, rationale, to-confirm checklist and expandable criterion-by-criterion evidence. Patients skipped without an AI call are listed with their reason. Past runs reopen without re-running.
+Each links to the other: every trial card has "Screen all patients for this trial" (`/screening?trial=NCT…`), and every screening candidate links to the patient record. Both use the same card pieces (`components/TrialMatchCard.tsx`: verdict badge, met / not met / unknown counts, to-confirm checklist, criterion list, site badges).
 
-The patient list (`/`) also has **Sync from EHR** (`POST /api/ehr/sync`) and **Upload FHIR record**, and each patient shows its source (EHR / Pasted). The patient page has a **Source Record** tab showing the exact text evidence quotes come from.
+**Sidebar** (`components/Sidebar.tsx`): *Workspace*: Patients, Trial Screening. *Tools*: Quick Analysis, Evaluation. Each item has a one-line description. Every page starts with the shared `PageHeader` (title + one line on what the page is for).
 
-**`/analyze` — Document Analysis (`app/analyze/page.tsx`)**
-Stateless. Paste document → call `POST /api/analyze` → display structured extraction with per-field confidence scores, biomarker table, treatment history timeline.
+**`/` — Patients (`app/page.tsx`)**
+- Patient list with source badge (EHR / Pasted), and status badges for *Matching trials* and *Visit prep*.
+- **Sync from EHR** imports the synthetic FHIR cohort; **Add Patient** takes a FHIR file upload or a pasted document (saved). Points to Quick Analysis for trying a document without saving.
 
-**`/trials` — Trial Matching (`app/trials/page.tsx`)**
-Stateless. Paste document → extraction + trial matching in sequence → display ranked trial cards with expand/collapse eligibility criteria. Each card shows rank number, match score bar, eligibility badge, intervention, rationale, and met/unmet criteria.
+**`/patients/[id]` — Patient record (`app/patients/[id]/page.tsx`)**
+- Left: extracted summary (diagnosis, staging, biomarkers, treatment history, performance status).
+- Tabs: **Matching Trials** (find / find again, region picker), **Visit Prep** (write / write again), **Source Record** (the text every evidence quote comes from). Each tab opens with one line saying what it is for.
 
-**`/visit-prep` — Visit Prep (`app/visit-prep/page.tsx`)**
-Stateless. Paste document → extraction + visit prep → render markdown output.
+**`/screening` — Trial Screening (`app/screening/`)**
+- Server `page.tsx` reads `?trial=` and passes it to the client `ScreeningView.tsx`, which opens that trial's latest run.
+- Pick a suggested trial (grouped by the cancer types on record, US/India filter) or enter an NCT number → ranked candidates with verdict, counts, rationale, to-confirm list and expandable criteria. Skipped patients are listed with their reason.
 
-**`/evaluation` — Evaluation Dashboard (`app/evaluation/page.tsx`)**
-Click "Run Evaluation" → `POST /api/evaluate/run` → display aggregate metrics (F1, precision, recall, biomarker accuracy) + per-field accuracy bar chart + per-case table. Each row in the table is expandable to show field-level expected vs. predicted comparison.
+**`/analyze` — Quick Analysis (`app/analyze/`)**
+- Try any document without saving: paste (or load a sample) → **Analyze document** → tabs **Extracted Data**, **Matching Trials**, **Visit Prep**, the same outputs a saved patient gets.
+- **Save as patient** sends the document *and* the extraction already done to `POST /api/patients`, so saving doesn't pay for a second extraction.
+- The former standalone pages redirect here: `/trials` → `/analyze?view=trials`, `/visit-prep` → `/analyze?view=visit-prep`.
+
+**`/evaluation` — Evaluation (`app/evaluation/page.tsx`)**
+Click "Run Evaluation" → `POST /api/evaluate/run` → aggregate metrics (F1, precision, recall, biomarker accuracy), per-field accuracy chart and a per-case table with expected vs. predicted fields.
+
+**Shared components:** `PageHeader`, `SourceBadge`, `ExtractionView` (the extracted-data tabs), `VisitPrepView` (briefing with copy button), `TrialMatchCard` and its parts.
 
 ---
 

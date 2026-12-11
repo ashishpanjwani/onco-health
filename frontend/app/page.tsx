@@ -4,19 +4,19 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { api, PatientSummary, Sample } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Plus, FlaskConical, ClipboardList, Trash2, FileSearch, BarChart3, ChevronRight, Database, Upload, ScanSearch } from "lucide-react";
-
-function SourceBadge({ source }: { source?: PatientSummary["source"] }) {
-  if (source === "fhir") return <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">EHR</span>;
-  if (source === "pdf") return <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-medium">PDF</span>;
-  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Pasted</span>;
-}
+import Link from "next/link";
+import { Loader2, Plus, Trash2, FileSearch, ChevronRight, Database, Upload, ScanSearch } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { SourceBadge } from "@/components/SourceBadge";
 
 function StatusBadge({ active, label }: { active: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
-      active ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-400"
-    }`}>
+    <span
+      title={active ? `${label}: done` : `${label}: not run yet`}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
+        active ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-400"
+      }`}
+    >
       {label}
     </span>
   );
@@ -129,43 +129,42 @@ export default function PatientsPage() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Patients</h1>
-          <p className="text-slate-500 text-sm mt-0.5">
-            {patients.length > 0
-              ? `${patients.length} patient${patients.length !== 1 ? "s" : ""} on record`
-              : "No patients yet"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-        <button
-          onClick={syncEhr}
-          disabled={syncing}
-          title="Simulates the scheduled sync from the hospital's EHR (synthetic Synthea patients via FHIR)"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-colors"
-        >
-          {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
-          Sync from EHR
-        </button>
-        <button
-          onClick={() => { setShowNew((v) => !v); setCreateError(null); setDocText(""); }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200"
-        >
-          <Plus className="w-4 h-4" />
-          New Patient
-        </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Patients"
+        description={
+          patients.length > 0
+            ? `${patients.length} patient${patients.length !== 1 ? "s" : ""} on record, from the hospital EHR or added by hand. Open a patient to see the trials they may qualify for and their visit prep.`
+            : "Your patient records, from the hospital EHR or added by hand."
+        }
+        actions={
+          <>
+            <button
+              onClick={syncEhr}
+              disabled={syncing}
+              title="Simulates the scheduled sync from the hospital's EHR (synthetic Synthea patients via FHIR)"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            >
+              {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
+              Sync from EHR
+            </button>
+            <button
+              onClick={() => { setShowNew((v) => !v); setCreateError(null); setDocText(""); }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200"
+            >
+              <Plus className="w-4 h-4" />
+              Add Patient
+            </button>
+          </>
+        }
+      />
 
       {syncMessage && (
         <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-blue-800">
           <span>{syncMessage}</span>
           {patients.some((p) => p.source === "fhir") && (
-            <a href="/screening" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline shrink-0">
-              <ScanSearch className="w-3.5 h-3.5" /> Screen them for trials
-            </a>
+            <Link href="/screening" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline shrink-0">
+              <ScanSearch className="w-3.5 h-3.5" /> Next: screen them for a trial
+            </Link>
           )}
         </div>
       )}
@@ -175,7 +174,13 @@ export default function PatientsPage() {
         <Card className="mb-6 border-blue-200 shadow-sm">
           <CardContent className="pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-slate-700">Add a patient from a FHIR record, or paste a clinical document</p>
+              <div>
+                <p className="text-sm font-semibold text-slate-700">Add a patient from a FHIR record, or paste a clinical document</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  The patient is saved. To try a document without saving it, use{" "}
+                  <Link href="/analyze" className="text-blue-600 hover:underline">Quick Analysis</Link>.
+                </p>
+              </div>
               <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg cursor-pointer transition-colors">
                 <Upload className="w-3.5 h-3.5" /> Upload FHIR record (.json)
                 <input
@@ -231,7 +236,7 @@ export default function PatientsPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                {creating ? "Analyzing & Saving…" : "Analyze & Save Patient"}
+                {creating ? "Analyzing & saving…" : "Analyze & save patient"}
               </button>
               <button
                 onClick={() => setShowNew(false)}
@@ -252,7 +257,7 @@ export default function PatientsPage() {
       ) : patients.length === 0 && !showNew ? (
         <div className="text-center py-20 text-slate-400">
           <p className="text-base font-medium">No patients yet</p>
-          <p className="text-sm mt-1">Click <span className="font-semibold">Sync from EHR</span> to load the hospital patient list, or <span className="font-semibold">New Patient</span> to add one</p>
+          <p className="text-sm mt-1">Click <span className="font-semibold">Sync from EHR</span> to load the hospital patient list, or <span className="font-semibold">Add Patient</span> to add one</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -274,8 +279,8 @@ export default function PatientsPage() {
                   </p>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
-                  <StatusBadge active={p.has_trial_matches} label="Trials" />
-                  <StatusBadge active={p.has_visit_prep} label="Visit Prep" />
+                  <StatusBadge active={p.has_trial_matches} label="Matching trials" />
+                  <StatusBadge active={p.has_visit_prep} label="Visit prep" />
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -293,27 +298,6 @@ export default function PatientsPage() {
         </div>
       )}
 
-      {/* Tools footer */}
-      <div className="mt-12 border-t border-slate-100 pt-6">
-        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-3">Standalone Tools</p>
-        <div className="flex gap-3">
-          {[
-            { href: "/analyze", icon: FileSearch, label: "Document Analysis" },
-            { href: "/trials", icon: FlaskConical, label: "Trial Matching" },
-            { href: "/visit-prep", icon: ClipboardList, label: "Visit Prep" },
-            { href: "/evaluation", icon: BarChart3, label: "Evaluation" },
-          ].map(({ href, icon: Icon, label }) => (
-            <a
-              key={href}
-              href={href}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors"
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {label}
-            </a>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

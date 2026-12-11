@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
-  CheckCircle2, XCircle, HelpCircle, AlertCircle, ChevronDown, ChevronUp, ExternalLink, ClipboardCheck, Quote,
+  CheckCircle2, XCircle, HelpCircle, AlertCircle, ChevronDown, ChevronUp, ExternalLink, ClipboardCheck, Quote, Users,
 } from "lucide-react";
 import {
   CriterionResult, CriterionStatus, MatchPipelineStats, Region, REGION_LABELS, TrialMatch,
@@ -51,6 +52,45 @@ export function RegionPicker({ value, onChange, disabled }: {
   );
 }
 
+// ── Shared pieces (used by Matching Trials and Trial Screening alike) ───────────
+
+export function SiteBadges({ us, india }: { us?: number | null; india?: number | null }) {
+  return (
+    <>
+      {!!us && <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">US · {us} site{us === 1 ? "" : "s"}</span>}
+      {!!india && <span className="text-[11px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-700">India · {india} site{india === 1 ? "" : "s"}</span>}
+    </>
+  );
+}
+
+export function CriteriaCounts({ counts, compact }: { counts: NonNullable<TrialMatch["counts"]>; compact?: boolean }) {
+  return (
+    <div className="flex items-center gap-3 text-[11px] font-medium">
+      <span className="inline-flex items-center gap-1 text-green-700" title="Criteria met">
+        <CheckCircle2 className="w-3 h-3" />{counts.satisfied}{!compact && " met"}
+      </span>
+      <span className="inline-flex items-center gap-1 text-red-600" title="Criteria not met">
+        <XCircle className="w-3 h-3" />{counts.violated}{!compact && " not met"}
+      </span>
+      <span className="inline-flex items-center gap-1 text-amber-600" title="Not enough information in the record">
+        <HelpCircle className="w-3 h-3" />{counts.unknown}{!compact && " unknown"}
+      </span>
+    </div>
+  );
+}
+
+export function ToConfirm({ items }: { items?: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <div className="rounded-lg bg-amber-50 border border-amber-100 p-3">
+      <p className="text-xs font-semibold text-amber-800 mb-1 flex items-center gap-1">
+        <ClipboardCheck className="w-3.5 h-3.5" /> To confirm eligibility
+      </p>
+      <ul className="space-y-0.5">{items.map((t, i) => <li key={i} className="text-xs text-amber-900">☐ {t}</li>)}</ul>
+    </div>
+  );
+}
+
 // ── Pipeline stats line ────────────────────────────────────────────────────────
 
 export function PipelineSummary({ stats }: { stats?: MatchPipelineStats }) {
@@ -70,9 +110,9 @@ export function PipelineSummary({ stats }: { stats?: MatchPipelineStats }) {
 // ── Criterion row ──────────────────────────────────────────────────────────────
 
 const STATUS_STYLE: Record<CriterionStatus, { icon: React.ReactNode; label: string; row: string }> = {
-  satisfied: { icon: <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />, label: "Satisfied", row: "" },
-  violated: { icon: <XCircle className="w-3.5 h-3.5 text-red-600" />, label: "Violated", row: "bg-red-50/60" },
-  unknown: { icon: <HelpCircle className="w-3.5 h-3.5 text-amber-500" />, label: "Unknown", row: "" },
+  satisfied: { icon: <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />, label: "Met", row: "" },
+  violated: { icon: <XCircle className="w-3.5 h-3.5 text-red-600" />, label: "Not met", row: "bg-red-50/60" },
+  unknown: { icon: <HelpCircle className="w-3.5 h-3.5 text-amber-500" />, label: "Unknown: not in the record", row: "" },
 };
 
 function CriterionRow({ c }: { c: CriterionResult }) {
@@ -129,12 +169,12 @@ function LegacyCriteria({ match }: { match: TrialMatch }) {
 
 // ── Card ───────────────────────────────────────────────────────────────────────
 
-export function TrialMatchCard({ match, rank }: { match: TrialMatch; rank: number }) {
+/** One trial for one patient. `showScreenLink` offers the reverse direction: all patients for this trial. */
+export function TrialMatchCard({ match, rank, showScreenLink = true }: { match: TrialMatch; rank: number; showScreenLink?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const scorePct = Math.round(match.match_score * 100);
   const criteria = match.criteria;
   const counts = match.counts;
-  const hasSites = match.us_sites != null || match.india_sites != null;
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-200 transition-colors">
@@ -151,20 +191,7 @@ export function TrialMatchCard({ match, rank }: { match: TrialMatch; rank: numbe
           <div className="flex flex-wrap items-center gap-1.5 mb-1">
             <EligibilityBadge verdict={match.eligibility_verdict} />
             <span className="text-[11px] px-1.5 py-0.5 rounded border border-slate-200 text-slate-500">{match.phase}</span>
-            {hasSites && (
-              <>
-                {!!match.us_sites && (
-                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                    US · {match.us_sites} site{match.us_sites === 1 ? "" : "s"}
-                  </span>
-                )}
-                {!!match.india_sites && (
-                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-700">
-                    India · {match.india_sites} site{match.india_sites === 1 ? "" : "s"}
-                  </span>
-                )}
-              </>
-            )}
+            <SiteBadges us={match.us_sites} india={match.india_sites} />
           </div>
           <h3 className="text-sm font-semibold text-slate-800 leading-snug">{match.title}</h3>
           <p className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-1">
@@ -177,34 +204,30 @@ export function TrialMatchCard({ match, rank }: { match: TrialMatch; rank: numbe
           </p>
           <p className="text-xs text-slate-600 leading-relaxed mt-2">{match.match_rationale}</p>
 
-          {counts && (
-            <div className="flex items-center gap-3 mt-2 text-[11px] font-medium">
-              <span className="inline-flex items-center gap-1 text-green-700"><CheckCircle2 className="w-3 h-3" />{counts.satisfied} satisfied</span>
-              <span className="inline-flex items-center gap-1 text-red-600"><XCircle className="w-3 h-3" />{counts.violated} violated</span>
-              <span className="inline-flex items-center gap-1 text-amber-600"><HelpCircle className="w-3 h-3" />{counts.unknown} unknown</span>
-            </div>
-          )}
+          {counts && <div className="mt-2"><CriteriaCounts counts={counts} /></div>}
         </div>
       </div>
 
-      {(match.to_confirm?.length ?? 0) > 0 && (
-        <div className="mt-3 rounded-lg bg-amber-50 border border-amber-100 p-3">
-          <p className="text-xs font-semibold text-amber-800 mb-1 flex items-center gap-1">
-            <ClipboardCheck className="w-3.5 h-3.5" /> To confirm eligibility
-          </p>
-          <ul className="space-y-0.5">
-            {match.to_confirm!.map((t, i) => <li key={i} className="text-xs text-amber-900">☐ {t}</li>)}
-          </ul>
-        </div>
-      )}
+      {(match.to_confirm?.length ?? 0) > 0 && <div className="mt-3"><ToConfirm items={match.to_confirm} /></div>}
 
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="mt-3 flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
-      >
-        {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        {expanded ? "Hide" : "Show"} criterion-by-criterion check
-      </button>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
+        >
+          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          {expanded ? "Hide" : "Show"} criterion-by-criterion check
+        </button>
+        {showScreenLink && /^NCT\d{8}$/.test(match.trial_id) && (
+          <Link
+            href={`/screening?trial=${match.trial_id}`}
+            className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600"
+            title="Trial Screening: check every patient on record against this trial"
+          >
+            <Users className="w-3.5 h-3.5" /> Screen all patients for this trial
+          </Link>
+        )}
+      </div>
 
       {expanded && (
         <div className="mt-3 space-y-3">

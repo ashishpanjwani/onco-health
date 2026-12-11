@@ -86,10 +86,10 @@ export const api = {
 
   // Patients
   listPatients: () => get<PatientSummary[]>("/api/patients"),
-  createPatient: (document: string) =>
+  createPatient: (document: string, extraction?: ExtractionResult) =>
     post<{ id: string; label: string; extraction: ExtractionResult } & { error?: string; message?: string }>(
       "/api/patients",
-      { document }
+      { document, extraction }
     ),
   getPatient: (id: string) => get<PatientRecord>(`/api/patients/${id}`),
   runTrialsForPatient: (id: string, region: Region = "us_india") =>

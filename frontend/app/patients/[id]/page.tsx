@@ -2,13 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import Link from "next/link";
 import { api, PatientRecord, Region } from "@/lib/api";
 import { PipelineSummary, RegionPicker, TrialMatchCard } from "@/components/TrialMatchCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, ArrowLeft, Trash2, FlaskConical, ClipboardList, FileText } from "lucide-react";
+import { SourceBadge } from "@/components/SourceBadge";
+import { VisitPrepView } from "@/components/VisitPrepView";
+
+function TabIntro({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs text-slate-500 mb-3">{children}</p>;
+}
 
 // ── Field row ──────────────────────────────────────────────────────────────────
 
@@ -115,8 +120,11 @@ export default function PatientPage() {
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Patients
           </button>
-          <h1 className="text-xl font-bold text-slate-900">{patient.display_name || patient.label}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-slate-900">{patient.display_name || patient.label}</h1>
+            <SourceBadge source={patient.source} />
+          </div>
+          <p className="text-sm text-slate-500 mt-1">
             {patient.display_name && <>{patient.label} · </>}
             {patient.source === "fhir" ? "Imported from EHR (FHIR)" : patient.source === "pdf" ? "From uploaded PDF" : "From pasted document"} ·{" "}
             Added {new Date(patient.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
@@ -211,7 +219,7 @@ export default function PatientPage() {
           <Tabs defaultValue="trials">
             <TabsList className="mb-4">
               <TabsTrigger value="trials" className="flex items-center gap-1.5">
-                <FlaskConical className="w-3.5 h-3.5" /> Trial Matching
+                <FlaskConical className="w-3.5 h-3.5" /> Matching Trials
                 {patient.has_trial_matches && <span className="w-1.5 h-1.5 rounded-full bg-green-500 ml-1" />}
               </TabsTrigger>
               <TabsTrigger value="visit-prep" className="flex items-center gap-1.5">
@@ -223,8 +231,12 @@ export default function PatientPage() {
               </TabsTrigger>
             </TabsList>
 
-            {/* Trial Matching tab */}
+            {/* Matching Trials tab: trials for this patient (Trial Screening is the reverse) */}
             <TabsContent value="trials">
+              <TabIntro>
+                Recruiting trials this patient may qualify for, each checked criterion by criterion against their record.
+                To find every patient for one trial, use <Link href="/screening" className="text-blue-600 hover:underline">Trial Screening</Link>.
+              </TabIntro>
               {(patient.trial_matches?.matches?.length ?? 0) > 0 ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -235,7 +247,7 @@ export default function PatientPage() {
                       className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
                     >
                       {runningTrials && <Loader2 className="w-3 h-3 animate-spin" />}
-                      {runningTrials ? "Re-running…" : "Re-run"}
+                      {runningTrials ? "Checking each criterion (~1 min)…" : "Find again"}
                     </button>
                   </div>
                   {trialsError && <p className="text-xs text-red-600">{trialsError}</p>}
@@ -243,7 +255,7 @@ export default function PatientPage() {
                     <PipelineSummary stats={patient.trial_matches.pipeline} />
                   ) : (
                     <p className="text-[11px] text-slate-400">
-                      {patient.trial_matches?.total_trials_evaluated} trials evaluated · older result, re-run for the criterion-by-criterion check
+                      {patient.trial_matches?.total_trials_evaluated} trials evaluated · older result: use Find again for the criterion-by-criterion check
                     </p>
                   )}
                   {patient.trial_matches!.matches.map((m, i) => (
@@ -253,7 +265,7 @@ export default function PatientPage() {
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <FlaskConical className="w-8 h-8 text-slate-300" />
-                  <p className="text-sm text-slate-500">No trial matches yet</p>
+                  <p className="text-sm text-slate-500">No matching trials yet</p>
                   {trialsError && <p className="text-sm text-red-600">{trialsError}</p>}
                   <RegionPicker value={region} onChange={setRegion} disabled={runningTrials} />
                   <button
@@ -262,7 +274,7 @@ export default function PatientPage() {
                     className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
                   >
                     {runningTrials ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {runningTrials ? "Checking each criterion (~1 min)…" : "Run Trial Matching"}
+                    {runningTrials ? "Checking each criterion (~1 min)…" : "Find matching trials"}
                   </button>
                 </div>
               )}
@@ -270,27 +282,26 @@ export default function PatientPage() {
 
             {/* Visit Prep tab */}
             <TabsContent value="visit-prep">
+              <TabIntro>A one-page briefing for the treating oncologist before this patient&apos;s next visit.</TabIntro>
               {patient.visit_prep ? (
                 <div>
                   <div className="flex justify-end mb-2">
                     <button
                       onClick={runPrep}
                       disabled={runningPrep}
-                      className="text-xs text-blue-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
                     >
-                      {runningPrep ? "Regenerating…" : "Regenerate"}
+                      {runningPrep && <Loader2 className="w-3 h-3 animate-spin" />}
+                      {runningPrep ? "Writing briefing…" : "Write again"}
                     </button>
                   </div>
-                  <Card>
-                    <CardContent className="pt-4 prose prose-sm max-w-none">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{patient.visit_prep}</ReactMarkdown>
-                    </CardContent>
-                  </Card>
+                  {prepError && <p className="text-xs text-red-600 mb-2">{prepError}</p>}
+                  <VisitPrepView summary={patient.visit_prep} />
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <ClipboardList className="w-8 h-8 text-slate-300" />
-                  <p className="text-sm text-slate-500">No visit prep generated yet</p>
+                  <p className="text-sm text-slate-500">No visit prep yet</p>
                   {prepError && <p className="text-sm text-red-600">{prepError}</p>}
                   <button
                     onClick={runPrep}
@@ -298,7 +309,7 @@ export default function PatientPage() {
                     className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
                   >
                     {runningPrep ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {runningPrep ? "Generating summary…" : "Generate Visit Prep"}
+                    {runningPrep ? "Writing briefing…" : "Write visit prep"}
                   </button>
                 </div>
               )}
@@ -306,13 +317,13 @@ export default function PatientPage() {
 
             {/* Source record tab: what trial matching quotes evidence from */}
             <TabsContent value="record">
+              <TabIntro>
+                {patient.source === "fhir"
+                  ? "Chart summary generated from the patient's EHR record (FHIR). Every evidence quote in Matching Trials and Trial Screening comes from this text."
+                  : "The original document. Every evidence quote in Matching Trials and Trial Screening comes from this text."}
+              </TabIntro>
               <Card>
                 <CardContent className="pt-4">
-                  <p className="text-[11px] text-slate-400 mb-2">
-                    {patient.source === "fhir"
-                      ? "Chart summary generated from the patient's FHIR record. Trial matching quotes its evidence from this text."
-                      : "The original document. Trial matching quotes its evidence from this text."}
-                  </p>
                   <pre className="text-xs text-slate-700 whitespace-pre-wrap font-mono leading-relaxed max-h-[70vh] overflow-y-auto">
                     {patient.document}
                   </pre>

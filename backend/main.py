@@ -64,6 +64,12 @@ class DocumentRequest(BaseModel):
     document: str
 
 
+class CreatePatientRequest(BaseModel):
+    document: str
+    # Already-extracted data (from Quick Analysis), so saving doesn't pay for a second extraction.
+    extraction: dict | None = None
+
+
 class ExtractionRequest(BaseModel):
     extraction: dict
 
@@ -143,11 +149,12 @@ async def list_patients(db: AsyncSession = Depends(get_db)):
 
 
 @app.post("/api/patients")
-async def create_patient(req: DocumentRequest, db: AsyncSession = Depends(get_db)):
+async def create_patient(req: CreatePatientRequest, db: AsyncSession = Depends(get_db)):
     if not req.document.strip():
         raise HTTPException(status_code=400, detail="Document text is required")
 
-    extraction = await extract_oncology_data(req.document)
+    usable = req.extraction and not req.extraction.get("error") and isinstance(req.extraction.get("diagnosis"), dict)
+    extraction = req.extraction if usable else await extract_oncology_data(req.document)
     if extraction.get("error"):
         return extraction
 

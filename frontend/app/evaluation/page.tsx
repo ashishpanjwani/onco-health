@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PageHeader } from "@/components/PageHeader";
 import { Loader2, BarChart3, ChevronDown, ChevronUp, CheckCircle2, XCircle } from "lucide-react";
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -143,10 +144,10 @@ export default function EvaluationPage() {
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold text-slate-900 mb-1">Evaluation Dashboard</h1>
-      <p className="text-slate-500 text-sm mb-6">
-        Run the extraction agent against 5 annotated test cases and measure accuracy.
-      </p>
+      <PageHeader
+        title="Evaluation"
+        description="How accurately OncoAgent reads clinical documents: the extraction is run against 5 hand-checked test cases and scored field by field."
+      />
 
       {/* Run button */}
       <div className="mb-6">

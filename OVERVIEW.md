@@ -73,18 +73,21 @@ The **Trial Screening** page works the other way round, the way a trial-site coo
 ### Where patients come from
 In a real clinic, patient data comes from the hospital's records system, not from pasted reports. OncoAgent imports records in **FHIR**, the standard format for health records in the US: **Sync from EHR** loads 25 synthetic cancer patients (lung, breast and colorectal) generated with Synthea and filled in with realistic biomarkers, staging, pathology reports and clinic notes. A single FHIR file can also be uploaded. Pasting a document still works for quick tests.
 
-## How a doctor uses it
+## How it's used
 
-1. **Create a patient**: on the home page, paste a clinical document (or load one of the 10 sample records) and submit. OncoAgent extracts the data and saves a patient record, labeled automatically, for example "NSCLC — Stage IIIA".
-2. **Review the extraction**: the patient page shows diagnosis, staging, biomarkers, treatments and performance status on the left.
-3. **Run trial matching**: one click in the *Trial Matching* tab.
-4. **Generate visit prep**: one click in the *Visit Prep* tab.
+The app is organized around two questions, which run the same criterion-by-criterion check in opposite directions:
 
-Results are saved to the patient record, so they're still there next time.
+- **"Which trials could this patient join?"** Open a patient from **Patients** and use the **Matching Trials** tab. This is the treating oncologist's view.
+- **"Which of my patients could join this trial?"** Use **Trial Screening**. This is the trial coordinator's view.
 
-You can also use each tool on its own, without saving anything, from the **Analyze**, **Trials** and **Visit Prep** pages.
+Each links to the other: a trial in a patient's Matching Trials can be screened against all patients in one click, and every screening candidate links back to the patient.
 
----
+A typical flow:
+1. **Load patients**: on **Patients**, click **Sync from EHR** (or **Add Patient** to upload a FHIR record or paste a document).
+2. **Screen a trial**: on **Trial Screening**, pick an open trial and review the ranked candidates, their evidence and what still needs confirming.
+3. **Look at one patient**: their page shows the extracted summary, **Matching Trials**, **Visit Prep** and the **Source Record** behind every evidence quote.
+
+**Quick Analysis** tries OncoAgent on any document without saving it (extracted data, matching trials, visit prep), with a button to save it as a patient. **Evaluation** measures extraction accuracy.
 
 ## How it works (in brief)
 
