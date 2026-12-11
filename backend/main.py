@@ -16,11 +16,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from agents.extraction_agent import extract_oncology_data
 from agents.trial_matcher import match_trials
-from agents.trials_fetcher import fetch_trials_for_patient
+from agents.trials_fetcher import DEFAULT_REGION, REGION_QUOTAS, fetch_trials_for_patient
 from agents.visit_prep_agent import generate_visit_prep
-from database import get_db
+from database import engine, get_db
 from evaluation.evaluator import run_evaluation
-from models import Patient
+from models import Patient, TrialCriteria
 
 app = FastAPI(title="OncoAgent API", version="1.0.0")
 
@@ -37,6 +37,16 @@ app.add_middleware(
 DATA_DIR = Path(__file__).parent / "data"
 
 
+@app.on_event("startup")
+async def create_missing_tables():
+    # Creates the trial criteria cache table if it doesn't exist; existing tables are untouched.
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: TrialCriteria.__table__.create(c, checkfirst=True))
+    except Exception as e:
+        print(f"Warning: could not create trial_criteria table: {e}")
+
+
 class DocumentRequest(BaseModel):
     document: str
 
@@ -45,11 +55,27 @@ class ExtractionRequest(BaseModel):
     extraction: dict
 
 
+class MatchRequest(BaseModel):
+    extraction: dict
+    document: str | None = None
+    region: str = DEFAULT_REGION
+
+
+class PatientMatchRequest(BaseModel):
+    region: str = DEFAULT_REGION
+
+
+def _check_region(region: str) -> str:
+    if region not in REGION_QUOTAS:
+        raise HTTPException(status_code=400, detail=f"region must be one of {list(REGION_QUOTAS)}")
+    return region
+
+
 # ── Shared helper ──────────────────────────────────────────────────────────────
 
-async def _get_trials(extraction: dict) -> list:
+async def _get_trials(extraction: dict, region: str) -> list:
     try:
-        trials = await fetch_trials_for_patient(extraction, max_trials=30)
+        trials = await fetch_trials_for_patient(extraction, region=region)
     except Exception:
         trials = []
     if len(trials) < 5:
@@ -70,9 +96,10 @@ async def analyze_document(req: DocumentRequest):
 # ── Trial Matching (standalone) ────────────────────────────────────────────────
 
 @app.post("/api/match-trials")
-async def match_clinical_trials(req: ExtractionRequest):
-    trials = await _get_trials(req.extraction)
-    return await match_trials(req.extraction, trials)
+async def match_clinical_trials(req: MatchRequest):
+    region = _check_region(req.region)
+    trials = await _get_trials(req.extraction, region)
+    return await match_trials(req.extraction, trials, document=req.document, region=region)
 
 
 # ── Visit Prep (standalone) ────────────────────────────────────────────────────
@@ -138,13 +165,18 @@ async def get_patient(patient_id: str, db: AsyncSession = Depends(get_db)):
 
 
 @app.patch("/api/patients/{patient_id}/trials")
-async def save_trial_matches(patient_id: str, db: AsyncSession = Depends(get_db)):
+async def save_trial_matches(
+    patient_id: str, req: PatientMatchRequest | None = None, db: AsyncSession = Depends(get_db)
+):
+    region = _check_region(req.region if req else DEFAULT_REGION)
     result = await db.execute(select(Patient).where(Patient.id == patient_id))
     patient = result.scalar_one_or_none()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    trials = await _get_trials(patient.extraction)
-    trial_result = await match_trials(patient.extraction, trials)
+    trials = await _get_trials(patient.extraction, region)
+    trial_result = await match_trials(patient.extraction, trials, document=patient.document, region=region)
+    if trial_result.get("error"):
+        raise HTTPException(status_code=502, detail=trial_result["error"])
     patient.trial_matches = trial_result
     patient.updated_at = datetime.now(timezone.utc)
     await db.commit()

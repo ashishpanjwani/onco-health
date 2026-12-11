@@ -4,30 +4,11 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { api, PatientRecord, TrialMatch } from "@/lib/api";
+import { api, PatientRecord, Region } from "@/lib/api";
+import { PipelineSummary, RegionPicker, TrialMatchCard } from "@/components/TrialMatchCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, ArrowLeft, Trash2, FlaskConical, ClipboardList, CheckCircle, XCircle, MinusCircle } from "lucide-react";
-
-// ── Eligibility badge ──────────────────────────────────────────────────────────
-
-function EligibilityBadge({ verdict }: { verdict: TrialMatch["eligibility_verdict"] }) {
-  const styles = {
-    "Likely Eligible": "bg-green-100 text-green-700",
-    "Potentially Eligible": "bg-yellow-100 text-yellow-700",
-    "Likely Ineligible": "bg-red-100 text-red-700",
-  };
-  const icons = {
-    "Likely Eligible": <CheckCircle className="w-3.5 h-3.5" />,
-    "Potentially Eligible": <MinusCircle className="w-3.5 h-3.5" />,
-    "Likely Ineligible": <XCircle className="w-3.5 h-3.5" />,
-  };
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${styles[verdict]}`}>
-      {icons[verdict]} {verdict}
-    </span>
-  );
-}
+import { Loader2, ArrowLeft, Trash2, FlaskConical, ClipboardList } from "lucide-react";
 
 // ── Field row ──────────────────────────────────────────────────────────────────
 
@@ -54,6 +35,7 @@ export default function PatientPage() {
   const [trialsError, setTrialsError] = useState<string | null>(null);
   const [prepError, setPrepError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [region, setRegion] = useState<Region>("us_india");
 
   useEffect(() => {
     api.getPatient(id)
@@ -66,7 +48,7 @@ export default function PatientPage() {
     setRunningTrials(true);
     setTrialsError(null);
     try {
-      const result = await api.runTrialsForPatient(id);
+      const result = await api.runTrialsForPatient(id, region);
       setPatient((prev) => prev ? { ...prev, trial_matches: result, has_trial_matches: true } : prev);
     } catch (e: unknown) {
       setTrialsError(e instanceof Error ? e.message : "Trial matching failed.");
@@ -240,58 +222,27 @@ export default function PatientPage() {
             <TabsContent value="trials">
               {(patient.trial_matches?.matches?.length ?? 0) > 0 ? (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs text-slate-400">
-                      {patient.trial_matches?.total_trials_evaluated} trials evaluated · top 5 shown
-                    </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <RegionPicker value={region} onChange={setRegion} disabled={runningTrials} />
                     <button
                       onClick={runTrials}
                       disabled={runningTrials}
-                      className="text-xs text-blue-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
                     >
+                      {runningTrials && <Loader2 className="w-3 h-3 animate-spin" />}
                       {runningTrials ? "Re-running…" : "Re-run"}
                     </button>
                   </div>
-                  {patient.trial_matches!.matches.map((m) => (
-                    <Card key={m.trial_id}>
-                      <CardContent className="pt-4 pb-4">
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-800 leading-snug">{m.title}</p>
-                            <p className="text-[11px] text-slate-400 mt-0.5">{m.trial_id} · {m.phase} · {m.intervention}</p>
-                          </div>
-                          <div className="shrink-0 flex flex-col items-end gap-1">
-                            <EligibilityBadge verdict={m.eligibility_verdict} />
-                            <span className="text-[11px] text-slate-400">Score: {(m.match_score * 100).toFixed(0)}%</span>
-                          </div>
-                        </div>
-                        <p className="text-xs text-slate-600 mb-2">{m.match_rationale}</p>
-                        {m.criteria_met.length > 0 && (
-                          <div className="mb-1">
-                            <p className="text-[10px] font-semibold text-green-600 uppercase tracking-wide mb-1">Met</p>
-                            <ul className="space-y-0.5">
-                              {m.criteria_met.map((c, j) => (
-                                <li key={j} className="text-[11px] text-slate-600 flex gap-1.5">
-                                  <span className="text-green-500 mt-0.5">✓</span>{c}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                        {m.criteria_unmet.length > 0 && (
-                          <div>
-                            <p className="text-[10px] font-semibold text-red-500 uppercase tracking-wide mb-1">Unmet</p>
-                            <ul className="space-y-0.5">
-                              {m.criteria_unmet.map((c, j) => (
-                                <li key={j} className="text-[11px] text-slate-600 flex gap-1.5">
-                                  <span className="text-red-400 mt-0.5">✗</span>{c}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
+                  {trialsError && <p className="text-xs text-red-600">{trialsError}</p>}
+                  {patient.trial_matches?.pipeline ? (
+                    <PipelineSummary stats={patient.trial_matches.pipeline} />
+                  ) : (
+                    <p className="text-[11px] text-slate-400">
+                      {patient.trial_matches?.total_trials_evaluated} trials evaluated · older result, re-run for the criterion-by-criterion check
+                    </p>
+                  )}
+                  {patient.trial_matches!.matches.map((m, i) => (
+                    <TrialMatchCard key={m.trial_id} match={m} rank={i + 1} />
                   ))}
                 </div>
               ) : (
@@ -299,13 +250,14 @@ export default function PatientPage() {
                   <FlaskConical className="w-8 h-8 text-slate-300" />
                   <p className="text-sm text-slate-500">No trial matches yet</p>
                   {trialsError && <p className="text-sm text-red-600">{trialsError}</p>}
+                  <RegionPicker value={region} onChange={setRegion} disabled={runningTrials} />
                   <button
                     onClick={runTrials}
                     disabled={runningTrials}
                     className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
                   >
                     {runningTrials ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {runningTrials ? "Matching against trials…" : "Run Trial Matching"}
+                    {runningTrials ? "Checking each criterion (~1 min)…" : "Run Trial Matching"}
                   </button>
                 </div>
               )}

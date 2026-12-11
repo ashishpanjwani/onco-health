@@ -1,0 +1,120 @@
+# OncoAgent: Overview
+
+OncoAgent is an AI assistant for oncologists (cancer doctors). It reads messy, free-text cancer records, such as pathology reports, genomic test results and clinic notes, and turns them into organized clinical information. It then uses that information to find suitable clinical trials and to write a briefing before the patient's visit.
+
+> This is a demo project. It runs on synthetic (made-up) patient records and is not meant for real clinical use.
+
+---
+
+## The problem it solves
+
+Before every appointment, an oncologist has to dig through long, unstructured documents to answer basic questions:
+
+- What cancer does this patient have, and what stage is it?
+- Which biomarkers (for example EGFR, BRAF, PD-L1) have been tested, and what did they show?
+- Which treatments have they already had, and how did they respond?
+- Are there any clinical trials they might qualify for?
+
+That information is scattered through free text, so finding it is slow and tiring. OncoAgent does the reading and organizing so the doctor can spend their time on decisions.
+
+---
+
+## What it does
+
+### 1. Reads a clinical document and extracts the key facts
+You paste in a pathology report or clinic note. The **Extraction Agent** returns structured data:
+
+- **Diagnosis**: cancer type, subtype, location, date of diagnosis
+- **Staging**: TNM stage (tumor, node, metastasis) and overall stage
+- **Biomarkers**: each marker with its status, variant and test method
+- **Treatment history**: drugs, line of therapy, dates, response
+- **Performance status**: ECOG score (how well the patient manages daily activities)
+- **Metastatic sites and major comorbidities**
+
+Each field gets a **confidence score**: high when the document states it directly, lower when it was inferred or the text is ambiguous.
+
+Documents that aren't about cancer, such as a cardiology note, are rejected right away by a simple keyword check, without spending an AI call.
+
+### 2. Matches the patient to clinical trials
+The **Trial Matcher** fetches currently recruiting trials for the patient's cancer type from **ClinicalTrials.gov**, then has Claude compare the patient's profile with each trial's eligibility criteria. It returns the **top 5 trials**, each with:
+
+- A verdict: *Likely Eligible*, *Potentially Eligible* or *Likely Ineligible*
+- A match score from 0 to 1
+- Which criteria the patient meets, and which they don't meet or still need checking
+- A short explanation in clinical terms
+
+If ClinicalTrials.gov is unavailable or returns too few results, the matcher falls back to a built-in set of 20 trials.
+
+### 3. Writes a visit-prep briefing
+The **Visit Prep Agent** produces a one-page pre-visit summary for the oncologist with these sections:
+
+- Patient overview and disease status
+- Molecular profile (biomarker table)
+- Treatment summary
+- Performance status and comorbidities
+- **Key discussion points** for the appointment
+- **Pre-visit checklist** (labs, imaging, referrals to order)
+
+### 4. Measures its own accuracy
+The **Evaluation Dashboard** runs the Extraction Agent on 5 hand-annotated test cases and compares the output with the correct answers. It reports:
+
+- Accuracy per field (cancer type, stage, ECOG and so on)
+- Biomarker accuracy
+- Precision, recall and F1 score
+- An "LLM-as-judge" score for free-text fields, where Claude grades whether the meaning matches
+
+This shows how far the AI's output can be trusted, rather than just asserting that it works.
+
+---
+
+## How a doctor uses it
+
+1. **Create a patient**: on the home page, paste a clinical document (or load one of the 10 sample records) and submit. OncoAgent extracts the data and saves a patient record, labeled automatically, for example "NSCLC — Stage IIIA".
+2. **Review the extraction**: the patient page shows diagnosis, staging, biomarkers, treatments and performance status on the left.
+3. **Run trial matching**: one click in the *Trial Matching* tab.
+4. **Generate visit prep**: one click in the *Visit Prep* tab.
+
+Results are saved to the patient record, so they're still there next time.
+
+You can also use each tool on its own, without saving anything, from the **Analyze**, **Trials** and **Visit Prep** pages.
+
+---
+
+## How it works (in brief)
+
+```
+Clinical document (free text)
+          │
+          ▼
+  Extraction Agent ──► structured patient data ──► saved in database
+          │
+          ├──► Trial Matcher   (ClinicalTrials.gov + Claude) ──► top 5 trials
+          ├──► Visit Prep Agent (Claude) ──► pre-visit briefing
+          └──► Evaluator        (vs. ground truth) ──► accuracy report
+```
+
+Each agent is a single Claude API call (model `claude-sonnet-4-6`) with a carefully designed prompt. There is no vector database: Claude reasons over the trial eligibility text directly.
+
+| Part | Technology | Hosted on |
+|---|---|---|
+| Frontend | Next.js, Tailwind CSS, shadcn/ui | Vercel |
+| Backend | Python, FastAPI | Render (free tier) |
+| Database | PostgreSQL | Supabase (free tier) |
+| AI | Anthropic Claude API | — |
+| Trial data | ClinicalTrials.gov v2 API | — |
+
+**Cancer types covered by the sample records:** lung (EGFR+ and ALK+ NSCLC), triple-negative breast, colorectal (KRAS), melanoma (BRAF V600E), ovarian (BRCA1), prostate (castration-resistant), pancreatic (KRAS G12C), chronic myeloid leukemia in blast crisis, and glioblastoma.
+
+---
+
+## Operational notes
+
+- **Render free tier** puts the backend to sleep when it's idle. The first request after a quiet period can take 30–60 seconds while it wakes up.
+- **Supabase free tier** pauses the database after about a week without activity. When that happens, everything that needs patient data fails, including the patient list on the home page. Tools that don't use the database still work. Restore the project from the Supabase dashboard to fix it.
+
+---
+
+## Further reading
+
+- [README.md](README.md): quick start and how to run it locally
+- [ARCHITECTURE.md](ARCHITECTURE.md): full technical design (API endpoints, agent prompts, database schema, scoring details)

@@ -23,3 +23,19 @@ class Patient(Base):
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
     )
+
+
+class TrialCriteria(Base):
+    """Cache of a trial's eligibility text split into individual criteria.
+
+    Parsing is done once per trial and reused; the hash detects when the
+    trial's eligibility text has changed and needs re-parsing."""
+
+    __tablename__ = "trial_criteria"
+
+    trial_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    text_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    criteria: Mapped[list] = mapped_column(JSONB, nullable=False)
+    parsed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )

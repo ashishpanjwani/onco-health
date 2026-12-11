@@ -1,26 +1,54 @@
+import asyncio
+
 import httpx
 
 CTGOV_BASE = "https://clinicaltrials.gov/api/v2/studies"
 
+# How many trials to pull per country. The US gets the larger share: it is the
+# primary market and has far more recruiting oncology trials than India.
+REGION_QUOTAS = {
+    "us_india": {"United States": 20, "India": 15},
+    "us": {"United States": 30},
+    "india": {"India": 30},
+}
+DEFAULT_REGION = "us_india"
 
-async def fetch_trials_for_patient(extraction: dict, max_trials: int = 30) -> list[dict]:
-    """Fetch recruiting trials from ClinicalTrials.gov based on patient's cancer type."""
+
+async def _fetch_country(client: httpx.AsyncClient, cancer_type: str, country: str, page_size: int) -> list[dict]:
+    params = {
+        "query.cond": cancer_type,
+        "query.locn": country,
+        "filter.overallStatus": "RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION",
+        "pageSize": page_size,
+    }
+    resp = await client.get(CTGOV_BASE, params=params)
+    resp.raise_for_status()
+    return resp.json().get("studies", [])
+
+
+async def fetch_trials_for_patient(extraction: dict, region: str = DEFAULT_REGION) -> list[dict]:
+    """Fetch recruiting trials from ClinicalTrials.gov for the patient's cancer type,
+    restricted to trials with sites in the requested region."""
     cancer_type = extraction.get("diagnosis", {}).get("primary_cancer_type", "")
     if not cancer_type:
         return []
 
-    params = {
-        "query.cond": cancer_type,
-        "filter.overallStatus": "RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION",
-        "pageSize": max_trials,
-    }
-
+    quotas = REGION_QUOTAS.get(region, REGION_QUOTAS[DEFAULT_REGION])
     async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.get(CTGOV_BASE, params=params)
-        resp.raise_for_status()
+        results = await asyncio.gather(
+            *[_fetch_country(client, cancer_type, c, n) for c, n in quotas.items()],
+            return_exceptions=True,
+        )
 
-    studies = resp.json().get("studies", [])
-    return [_normalize(s) for s in studies]
+    trials: dict[str, dict] = {}
+    for studies in results:
+        if isinstance(studies, Exception):
+            continue
+        for s in studies:
+            t = _normalize(s)
+            if t["trial_id"] and t["trial_id"] not in trials:
+                trials[t["trial_id"]] = t
+    return list(trials.values())
 
 
 def _normalize(study: dict) -> dict:
@@ -31,11 +59,18 @@ def _normalize(study: dict) -> dict:
     eligibility = proto.get("eligibilityModule", {})
     conditions = proto.get("conditionsModule", {})
     arms = proto.get("armsInterventionsModule", {})
+    locations = proto.get("contactsLocationsModule", {}).get("locations", [])
 
     phases = design.get("phases", [])
     phase = phases[0].replace("PHASE", "Phase ") if phases else "N/A"
 
     interventions = [i.get("name", "") for i in arms.get("interventions", [])[:3]]
+
+    site_counts: dict[str, int] = {}
+    for loc in locations:
+        country = loc.get("country")
+        if country:
+            site_counts[country] = site_counts.get(country, 0) + 1
 
     return {
         "trial_id": ident.get("nctId", ""),
@@ -44,5 +79,11 @@ def _normalize(study: dict) -> dict:
         "cancer_type": ", ".join(conditions.get("conditions", [])),
         "intervention": ", ".join(filter(None, interventions)),
         "eligibility_criteria": eligibility.get("eligibilityCriteria", ""),
+        "minimum_age": eligibility.get("minimumAge"),
+        "maximum_age": eligibility.get("maximumAge"),
+        "sex": eligibility.get("sex"),
+        "us_sites": site_counts.get("United States", 0),
+        "india_sites": site_counts.get("India", 0),
+        "total_sites": sum(site_counts.values()),
         "status": status.get("overallStatus", "").replace("_", " ").title(),
     }

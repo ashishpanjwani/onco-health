@@ -1,6 +1,6 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-const TIMEOUT_MS = 90_000;
+const TIMEOUT_MS = 150_000; // trial matching runs several Claude calls (~40-90s)
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const controller = new AbortController();
@@ -62,8 +62,8 @@ export const api = {
   analyze: (document: string) =>
     post<ExtractionResult>("/api/analyze", { document }),
 
-  matchTrials: (extraction: ExtractionResult) =>
-    post<TrialMatchResult>("/api/match-trials", { extraction }),
+  matchTrials: (extraction: ExtractionResult, document?: string, region: Region = "us_india") =>
+    post<TrialMatchResult>("/api/match-trials", { extraction, document, region }),
 
   visitPrep: (extraction: ExtractionResult) =>
     post<VisitPrepResult>("/api/visit-prep", { extraction }),
@@ -80,8 +80,8 @@ export const api = {
       { document }
     ),
   getPatient: (id: string) => get<PatientRecord>(`/api/patients/${id}`),
-  runTrialsForPatient: (id: string) =>
-    patch<TrialMatchResult>(`/api/patients/${id}/trials`),
+  runTrialsForPatient: (id: string, region: Region = "us_india") =>
+    patch<TrialMatchResult>(`/api/patients/${id}/trials`, { region }),
   runVisitPrepForPatient: (id: string) =>
     patch<VisitPrepResult>(`/api/patients/${id}/visit-prep`),
   deletePatient: (id: string) => del(`/api/patients/${id}`),
@@ -136,6 +136,28 @@ export interface ExtractionResult {
   error?: string;
 }
 
+export type Region = "us_india" | "us" | "india";
+
+export const REGION_LABELS: Record<Region, string> = {
+  us_india: "US + India",
+  us: "US only",
+  india: "India only",
+};
+
+export type CriterionStatus = "satisfied" | "violated" | "unknown";
+
+export interface CriterionResult {
+  id: string;
+  type: "inclusion" | "exclusion";
+  category: string;
+  text: string;
+  status: CriterionStatus;
+  evidence: string | null;
+  evidence_verified: boolean;
+  reason: string;
+  to_confirm: string | null;
+}
+
 export interface TrialMatch {
   trial_id: string;
   title: string;
@@ -146,12 +168,36 @@ export interface TrialMatch {
   criteria_met: string[];
   criteria_unmet: string[];
   match_rationale: string;
+  // Present on results from the per-criterion matcher; absent on older saved results.
+  status?: string;
+  url?: string | null;
+  us_sites?: number | null;
+  india_sites?: number | null;
+  total_sites?: number | null;
+  counts?: Record<CriterionStatus, number>;
+  criteria?: CriterionResult[];
+  to_confirm?: string[];
+}
+
+export interface MatchPipelineStats {
+  fetched: number;
+  after_prefilter: number;
+  screened: number;
+  criteria_cache_hits: number;
+  evaluated: number;
+  criteria_checked: number;
+  evidence_verified_rate: number | null;
+  seconds: number;
+  usage: Record<string, { calls: number; input_tokens: number; output_tokens: number; seconds: number }>;
 }
 
 export interface TrialMatchResult {
   patient_profile: string;
   total_trials_evaluated: number;
   matches: TrialMatch[];
+  region?: Region | null;
+  pipeline?: MatchPipelineStats;
+  error?: string;
 }
 
 export interface VisitPrepResult {
