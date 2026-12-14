@@ -222,7 +222,7 @@ All agents use `claude-haiku-5-5` through the shared helpers in `agents/llm.py`.
 **Input:** Extraction dict (reads `diagnosis.primary_cancer_type`) and a `region`.
 
 **How it works:**
-1. Runs one ClinicalTrials.gov v2 query per country in parallel, using `query.cond` (cancer type) and `query.locn` (country), filtered to `RECRUITING`, `ACTIVE_NOT_RECRUITING`, `ENROLLING_BY_INVITATION`.
+1. Runs one ClinicalTrials.gov v2 query per country in parallel, using `query.cond` (cancer type) and `query.locn` (country), filtered to trials that can take patients: `RECRUITING`, `NOT_YET_RECRUITING`, `ENROLLING_BY_INVITATION`.
 2. Regions and quotas (`REGION_QUOTAS`): `us_india` (default: 20 US + 15 India), `us` (30), `india` (30). The US gets the larger share as the primary market; it also has far more recruiting oncology trials (e.g. ~518 NSCLC trials with US sites vs ~25 with Indian sites).
 3. Merges and de-duplicates (global trials often have sites in both), then normalizes each study: `trial_id`, `title`, `phase`, `cancer_type`, `intervention`, `eligibility_criteria`, `minimum_age`, `maximum_age`, `sex`, `us_sites`, `india_sites`, `total_sites`.
 
