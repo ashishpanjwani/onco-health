@@ -1,12 +1,13 @@
-# Pings the free Render backend every 30 minutes during the day, so it's more often awake when the site is opened.
-# Render sleeps after 15 idle minutes, so this helps on roughly half of visits, at about half the free hours:
-# daytime only (02:00–19:00 UTC = 07:30–00:30 India time), well under Render's 750 free hours a month.
-# Each ping also touches the database, which stops Supabase's free tier from pausing it for inactivity.
+# Keeps the free Render backend awake during the day, so the site loads quickly.
+# Render sleeps after 15 idle minutes, so the ping has to come more often than that to help at all.
+# Daytime only (02:00–19:00 UTC = 07:30–00:30 India time): at most ~17 h/day, about 530 h/month,
+# well under Render's 750 free hours. Each ping also touches the database, which stops Supabase's
+# free tier from pausing it for inactivity.
 name: Keep backend awake
 
 on:
   schedule:
-    - cron: "*/30 2-18 * * *"
+    - cron: "*/14 2-18 * * *"
   workflow_dispatch: {}
 
 jobs:
