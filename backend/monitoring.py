@@ -10,14 +10,14 @@ announced, and only new or changed patients cost a Claude call.
 import asyncio
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agents.llm import LLMError
 from agents.screening import cancer_key, criteria_hash, fetch_trial, screen_patients, split_patients
-from agents.trials_fetcher import DEFAULT_REGION, fetch_trials_for_patient
+from agents.trials_fetcher import fetch_new_trials
 from database import AsyncSessionLocal
 from models import Alert, Candidate, KnownTrial, Patient, ScreeningRun, WatchedTrial
 
@@ -29,6 +29,8 @@ ORIGIN_LABELS = {"screening": "Trial Screening", "monitor": "automatic screening
 TRIAL_KEYS = ("trial_id", "title", "phase", "status", "cancer_type", "intervention",
               "us_sites", "india_sites", "total_sites", "url")
 MAX_NEW_TRIAL_ALERTS = 5  # per cancer type per run
+NEW_TRIAL_LOOKBACK_DAYS = 7  # announce trials first posted this recently (covers missed daily runs)
+CANCER_QUERY = {"lung": "lung cancer", "breast": "breast cancer", "colorectal": "colorectal cancer"}
 
 
 def now() -> datetime:
@@ -190,36 +192,47 @@ async def _check_watched(db: AsyncSession, w: WatchedTrial, refresh: bool, summa
     await db.commit()
 
 
-async def _discover_new_trials(db: AsyncSession, summary: dict):
-    """Announce recruiting trials that opened since the last check, for the cancer types among the patients."""
-    patients = await all_patients(db)
-    names: dict[str, str] = {}
-    for p in patients:
-        ct = (p["extraction"] or {}).get("diagnosis", {}).get("primary_cancer_type", "")
-        if cancer_key(ct):
-            names.setdefault(cancer_key(ct), ct)
-    known_rows = (await db.execute(select(KnownTrial))).scalars().all()
-    known = {k.trial_id for k in known_rows}
-    known_cancers = {k.cancer for k in known_rows}
-
-    for key, ct in names.items():
-        try:
-            trials = await fetch_trials_for_patient({"diagnosis": {"primary_cancer_type": ct}}, region=DEFAULT_REGION)
-        except Exception as e:
-            log.warning("trial discovery failed for %s: %s", key, e)
-            continue
-        fresh = [t for t in trials if t["trial_id"] not in known]
-        first_look = key not in known_cancers  # first check for this cancer type: record a baseline silently
-        for i, t in enumerate(fresh):
-            db.add(KnownTrial(trial_id=t["trial_id"], cancer=key))
-            known.add(t["trial_id"])
-            if first_look or i >= MAX_NEW_TRIAL_ALERTS:
+def pick_new_trials(found: dict[str, list[dict]], known: set[str], patients: list[dict]) -> list[tuple[dict, int]]:
+    """Which newly posted trials to announce: not announced before, and relevant to at least one patient
+    (cancer type, age, sex). A trial found under several cancer types is announced once.
+    Returns [(trial, number of patients it could apply to)], at most MAX_NEW_TRIAL_ALERTS per cancer type."""
+    picked, seen = [], set(known)
+    for _, trials in found.items():
+        n = 0
+        for t in trials:
+            if t["trial_id"] in seen or n >= MAX_NEW_TRIAL_ALERTS:
                 continue
-            to_check, _ = split_patients(t, patients)
-            await alert(db, "new_trial", f"New trial open: {t['trial_id']}",
-                        f"{t.get('title')}. Fits {len(to_check)} of your patients by cancer type, age and sex.",
-                        t["trial_id"])
-            summary["new_trials"] += 1
+            seen.add(t["trial_id"])
+            fits = len(split_patients(t, patients)[0])
+            if fits:
+                picked.append((t, fits))
+                n += 1
+    return picked
+
+
+async def _discover_new_trials(db: AsyncSession, summary: dict):
+    """Announce treatment trials first posted in the last week for the cancer types among the patients."""
+    patients = await all_patients(db)
+    keys = {cancer_key((p["extraction"] or {}).get("diagnosis", {}).get("primary_cancer_type", "")) for p in patients}
+    since = (now() - timedelta(days=NEW_TRIAL_LOOKBACK_DAYS)).date().isoformat()
+    found: dict[str, list[dict]] = {}
+    for key in sorted(k for k in keys if k):
+        try:
+            found[key] = await fetch_new_trials(CANCER_QUERY[key], since)
+        except Exception as e:
+            log.warning("new-trial check failed for %s: %s", key, e)
+    known = set((await db.execute(select(KnownTrial.trial_id))).scalars().all())
+
+    for t, fits in pick_new_trials(found, known, patients):
+        key = next(k for k, ts in found.items() if any(x["trial_id"] == t["trial_id"] for x in ts))
+        db.add(KnownTrial(trial_id=t["trial_id"], cancer=key))
+        sites = " and ".join(x for x in (f"{t['us_sites']} US" if t.get("us_sites") else "",
+                                          f"{t['india_sites']} India" if t.get("india_sites") else "") if x)
+        await alert(db, "new_trial", f"New trial open: {t['trial_id']} ({t.get('phase')})",
+                    f"{t.get('title')}. First posted {t.get('first_posted')}"
+                    f"{f'; sites: {sites}' if sites else ''}. Could apply to {fits} of your patients (by cancer type, age and sex).",
+                    t["trial_id"])
+        summary["new_trials"] += 1
     await db.commit()
 
 

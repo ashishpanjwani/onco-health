@@ -67,7 +67,7 @@ Likely and potentially eligible patients are added to **Candidates** as *New*. T
 A coordinator can **watch** a trial. From then on:
 - every new or updated patient is screened against it automatically, and any new candidates are announced;
 - once a day the trial is re-checked on ClinicalTrials.gov: if it stops recruiting, monitoring stops and that's announced; if its eligibility criteria change, every relevant patient is screened again;
-- newly opened trials for the cancer types among your patients are announced, with how many patients they could apply to.
+- new treatment trials (first posted on ClinicalTrials.gov in the past week, with US or India sites) for the cancer types among your patients are announced, with how many patients they could apply to.
 
 Screening only spends an AI call on patients whose record (or the trial's criteria) changed since their last check, so the daily check costs nothing when nothing has changed.
 
