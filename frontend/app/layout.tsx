@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { ServerWakeBanner } from "@/components/ServerWakeBanner";
 
-const jakarta = Plus_Jakarta_Sans({
+// Bundled (variable font, weights 200–800, SIL OFL: see fonts/OFL.txt) so builds don't depend on reaching Google Fonts.
+const jakarta = localFont({
+  src: "./fonts/PlusJakartaSans-Variable.ttf",
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "200 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
