@@ -120,7 +120,7 @@ Each agent is a single Claude API call (model `claude-haiku-5-5`, chosen for cos
 
 ## Operational notes
 
-- **Render free tier** puts the backend to sleep when it's idle. The first request after a quiet period can take 30–60 seconds while it wakes up.
+- **Render free tier** puts the backend to sleep after 15 idle minutes; waking takes 30–60 seconds. A scheduled GitHub Action (`.github/workflows/keep-awake.yml`) pings it every 14 minutes from 07:30 to 00:30 India time (about 530 of Render's 750 free hours a month), so it's slow only on the first visit at night. When a request is slow because the server is waking, the site says so ("Waking up the server…"); normal loads never show that message.
 - **Daily monitoring** runs from a scheduled GitHub Action (`.github/workflows/daily-monitor.yml`, 11:00 UTC) that wakes the backend and calls `POST /api/monitor/run`. GitHub disables scheduled workflows after 60 days without commits; re-enable it from the repository's Actions tab.
 - **Supabase free tier** pauses the database after about a week without activity. When that happens, everything that needs patient data fails, including the patient list on the home page. Tools that don't use the database still work. Restore the project from the Supabase dashboard to fix it.
 

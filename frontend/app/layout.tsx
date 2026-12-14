@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
+import { ServerWakeBanner } from "@/components/ServerWakeBanner";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className="h-full flex bg-background">
         <Sidebar />
         <main className="flex-1 overflow-y-auto">{children}</main>
+        <ServerWakeBanner />
       </body>
     </html>
   );

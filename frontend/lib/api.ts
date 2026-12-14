@@ -1,3 +1,5 @@
+import { serverFetch } from "./serverStatus";
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const TIMEOUT_MS = 150_000; // trial matching runs several Claude calls (~40-90s)
@@ -6,7 +8,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(`${BASE_URL}${path}`, {
+    const res = await serverFetch(`${BASE_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -25,13 +27,13 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`);
+  const res = await serverFetch(`${BASE_URL}${path}`, undefined, true);
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
   return res.json();
 }
 
 async function del(path: string): Promise<void> {
-  const res = await fetch(`${BASE_URL}${path}`, { method: "DELETE" });
+  const res = await serverFetch(`${BASE_URL}${path}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
 }
 
@@ -39,7 +41,7 @@ async function patch<T>(path: string, body: unknown = {}): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(`${BASE_URL}${path}`, {
+    const res = await serverFetch(`${BASE_URL}${path}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
